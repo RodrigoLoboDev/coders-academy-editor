@@ -81,6 +81,10 @@ Nota: la vista pública `/jugar/:id` ya anula esos mínimos con `data-public-pla
   scrollea por dentro y los botones de agregar quedan a la vista; el escenario ya se achica solo
   (`constrainedMinHeight`). Si en clase resulta incómodo, el siguiente paso es dar más alto al panel
   de objetos en vez de al escenario.
+- **Panel de objetos compacto (28/11/2026, sin desplegar):** con `max-height: 640px`, la barra de
+  propiedades (`sprite-info.css`) baja padding, campos (28 px) y botones del ojo (30 px). Mide
+  107 → 75 px, o sea ~32 px más para la lista de sprites (medido en vivo a 1100×443 inyectando el
+  CSS). Mismo corte de 640 px que las categorías de bloques; no toca ancho ni fuentes.
 - Pendiente de verificar tras el deploy: pestañas Disfraces/Sonidos y editores de pintura y sonido a
   443 px de alto (no se midieron todavía).
 

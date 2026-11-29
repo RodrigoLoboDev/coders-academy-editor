@@ -133,3 +133,31 @@
     color: #e5e5e5;
     border-color: rgba(255, 255, 255, 0.15);
 }
+
+/* Netbooks / ventanas bajas: el panel de Objetos queda con ~84px para la lista de sprites
+   (ver DESIGN.md, sección 4). Se compacta la barra de propiedades para recuperar ~35px de alto
+   sin tocar el ancho ni las fuentes. Mismo corte (640px) que las categorías de bloques. */
+@media (max-height: 640px) {
+    .sprite-info {
+        padding: 0.4rem 0.6rem;
+    }
+
+    .sprite-info input {
+        height: 1.75rem;
+    }
+
+    .sprite-info :global([class*="_button_"]) {
+        width: 30px;
+        height: 30px;
+    }
+
+    .row-primary {
+        margin-bottom: 0.3rem;
+    }
+
+    .icon-wrapper {
+        width: calc(1.75rem + 2px);
+        height: calc(1.75rem + 2px);
+        padding: 0.4rem;
+    }
+}
