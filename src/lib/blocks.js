@@ -1,3 +1,5 @@
+import installCollapsibleFlyout from './collapsible-flyout';
+
 /**
  * Connect scratch blocks with the vm
  * @param {VirtualMachine} vm - The scratch vm
@@ -17,6 +19,9 @@ export default function (vm) {
     // Si el ancho de .scratchCategoryMenu vuelve a cambiar, este número tiene que cambiar junto
     // (250 + ancho real de la barra en px).
     ScratchBlocks.Toolbox.prototype.width = 330;
+
+    // 29/11/2026 — clickear la categoría ya elegida pliega el panel de bloques (ver collapsible-flyout.js).
+    installCollapsibleFlyout(ScratchBlocks);
 
     // Sesión 34 — el nombre de categoría (ej. "Movimiento") que scratch-blocks dibuja arriba del
     // cajón de bloques se ocultó por CSS (gui.css, .blocklyFlyoutLabel { display: none }) pero
