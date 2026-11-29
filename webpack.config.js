@@ -45,10 +45,8 @@ const baseConfig = new ScratchWebpackConfigBuilder(
         }
     })
     .addModuleRule({
-        // Recorta las traducciones de scratch-l10n a pocos idiomas, solo donde el import lleva
-        // `?subset` (reproductor de /jugar/:id). Ver scripts/l10n-subset-loader.js.
+        // Recorta las traducciones de scratch-l10n a inglés y español. Ver scripts/l10n-subset-loader.js.
         test: /scratch-l10n[\\/]locales[\\/].*-msgs\.js$/,
-        resourceQuery: /subset/,
         enforce: 'pre',
         use: path.resolve(__dirname, 'scripts/l10n-subset-loader.js')
     })

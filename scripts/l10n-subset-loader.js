@@ -1,12 +1,12 @@
 /*
  * 29/11/2026 — loader de webpack que recorta un archivo de traducciones de scratch-l10n
- * (`locales/*-msgs.js`, `export default {<idioma>: {...}}`) a unos pocos idiomas. Solo se aplica a los
- * imports que llevan `?subset` en la ruta (ver webpack.config.js), o sea al reproductor de
- * `/jugar/:id`: el editor sigue cargando todos los idiomas. Sin esto, el reproductor descargaba
- * ~4,4 MB de traducciones de 60 idiomas que nunca muestra (el idioma sale del navegador y los textos
- * del reproductor son pocos: cargando, pantalla completa, errores).
+ * (`locales/*-msgs.js`, `export default {<idioma>: {...}}`) a inglés y español (`es` = español de
+ * España; `es-419`, el latinoamericano, queda afuera a pedido de Rodrigo). Decisión de producto: la
+ * academia solo usa esos dos idiomas y los otros ~58 pesaban ~4,4 MB sin comprimir en cada carga.
+ * Para volver a ofrecer un idioma, agregarlo a KEEP_LOCALES (y revisar `supportedLocales` en
+ * src/reducers/locales.js, que sale de las claves que quedan).
  */
-const KEEP_LOCALES = ['en', 'es', 'es-419'];
+const KEEP_LOCALES = ['en', 'es'];
 
 module.exports = function l10nSubsetLoader (source) {
     const literal = source.replace(/^[\s\S]*?export\s+default\s+/, '').replace(/;\s*$/, '');

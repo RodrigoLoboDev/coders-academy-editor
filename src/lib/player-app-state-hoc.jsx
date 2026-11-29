@@ -3,10 +3,9 @@ import {Provider} from 'react-redux';
 import {createStore, combineReducers, compose} from 'redux';
 import ConnectedIntlProvider from './connected-intl-provider.jsx';
 
-import localesReducer, {initLocale, localesInitialState} from '../reducers/player-locales';
+import localesReducer, {initLocale, localesInitialState, supportedLocales} from '../reducers/locales';
 import guiReducer, {guiInitialState, guiMiddleware} from '../reducers/player-gui';
 
-import locales from 'scratch-l10n';
 import {detectLocale} from './detect-locale';
 
 const composeEnhancers = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
@@ -16,7 +15,6 @@ const composeEnhancers = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose;
  * `jugar`, ver playground/jugar.jsx). Arma el mismo store del GUI en modo "solo reproductor" pero:
  *  - sin el reducer de scratch-paint (el editor de dibujo, ~1,2 MB que el reproductor no usa);
  *  - con un subconjunto de reducers (reducers/player-gui.js: sin toolbox ni tutoriales);
- *  - con las traducciones recortadas a en/es (reducers/player-locales.js).
  * No necesita el modo `localesOnly` ni el de pantalla completa inicial.
  */
 const PlayerAppStateHOC = function (WrappedComponent) {
@@ -24,7 +22,7 @@ const PlayerAppStateHOC = function (WrappedComponent) {
         constructor (props) {
             super(props);
             let initializedLocales = localesInitialState;
-            const locale = detectLocale(Object.keys(locales));
+            const locale = detectLocale(supportedLocales);
             if (locale !== 'en') {
                 initializedLocales = initLocale(initializedLocales, locale);
             }

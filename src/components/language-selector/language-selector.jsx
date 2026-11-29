@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import React from 'react';
 
 import locales from 'scratch-l10n';
+import {supportedLocales} from '../../reducers/locales';
 import styles from './language-selector.css';
 
 // supported languages to exclude from the menu, but allow as a URL option
@@ -15,7 +16,7 @@ const LanguageSelector = ({currentLocale, label, onChange}) => (
         onChange={onChange}
     >
         {
-            Object.keys(locales)
+            supportedLocales
                 .filter(l => !ignore.includes(l))
                 .map(locale => (
                     <option

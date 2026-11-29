@@ -20,6 +20,11 @@ const localizedEditorMessages = Object.keys(messageOverrides).reduce((messages, 
     return messages;
 }, Object.assign({}, editorMessages));
 
+// Idiomas que realmente tienen traducciones (scratch-l10n lista ~60, pero webpack deja solo en/es,
+// ver scripts/l10n-subset-loader.js). Los selectores de idioma y detectLocale usan ESTA lista, no
+// las claves de scratch-l10n, para no ofrecer ni elegir un idioma sin mensajes.
+const supportedLocales = Object.keys(editorMessages);
+
 const UPDATE_LOCALES = 'scratch-gui/locales/UPDATE_LOCALES';
 const SELECT_LOCALE = 'scratch-gui/locales/SELECT_LOCALE';
 
@@ -85,6 +90,7 @@ export {
     reducer as default,
     initialState as localesInitialState,
     initLocale,
+    supportedLocales,
     selectLocale,
     setLocales
 };

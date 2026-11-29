@@ -2,6 +2,7 @@ import classNames from 'classnames';
 import PropTypes from 'prop-types';
 import React from 'react';
 import locales from 'scratch-l10n';
+import {supportedLocales} from '../../reducers/locales';
 
 import MenuBarMenu from './menu-bar-menu.jsx';
 import {MenuItem, MenuSection} from '../menu/menu.jsx';
@@ -41,7 +42,7 @@ const SettingsMenu = ({
             onRequestClose={onRequestClose}
         >
             <MenuSection>
-                {Object.keys(locales).map(locale => (
+                {supportedLocales.map(locale => (
                     <MenuItem
                         key={locale}
                         className={styles.languageMenuItem}

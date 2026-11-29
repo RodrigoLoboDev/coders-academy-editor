@@ -154,16 +154,25 @@ Qué lo hace posible (si se toca, mantener el criterio):
 - `lib/player-app-state-hoc.jsx` + `reducers/player-gui.js`: el mismo store sin el reducer de scratch-paint, sin
   `toolbox` (importa scratch-blocks entero, ~2 MB) y sin `cards` (tutoriales). **Si el reproductor empieza a leer
   otro `state.scratchGui.<algo>`, agregarlo en `player-gui.js`.**
-- `reducers/player-locales.js` + `scripts/l10n-subset-loader.js`: traducciones recortadas a `en`/`es`/`es-419`
-  (el editor sigue con los ~60 idiomas). Copia de `reducers/locales.js`: cambiar los dos a la vez.
+- Traducciones recortadas a `en`/`es` (ver "Idiomas" abajo); el reproductor usa el mismo `reducers/locales.js`.
 - `api/jugar.js` sirve `/jugar.html` y, si no está, cae a `/index.html` (el editor también sabe reproducir
   `/jugar/:id`, por eso esa ruta se conserva en `render-gui.jsx`).
 - No pone `onbeforeunload` (el editor sí, para no perder cambios): el reproductor ya no pregunta "¿salir del sitio?".
 
 Lo que **no** se quitó: `scratch-vm` completo (3,7 MB, incluye las extensiones) y las fuentes del renderer
-(1,4 MB); sacarlas es riesgoso para la ganancia. Siguen pendientes, y no hechos: nombres con hash +
-`immutable` (no reduce la primera descarga) y recortar idiomas del editor (decisión de producto: cambia
-la lista del selector de idioma).
+(1,4 MB); sacarlas es riesgoso para la ganancia. Pendiente, no hecho: nombres con hash + `immutable`
+(no reduce la primera descarga).
+
+### Idiomas: solo inglés y español de España [DECIDIDO 29/11/2026]
+
+La academia solo usa esos dos. `scripts/l10n-subset-loader.js` (regla `enforce: 'pre'` en `webpack.config.js`)
+recorta todos los `scratch-l10n/locales/*-msgs.js` a `en` y `es` al compilar: **sin comprimir 17,2 → 13,0 MB;
+Brotli 4,1 → 3,6 MB** en el editor. `es` es el español de España; `es-419` (latinoamericano) quedó afuera a
+pedido de Rodrigo.
+- `supportedLocales` (`reducers/locales.js`, sale de las claves que quedan) es la lista que usan los
+  selectores de idioma (`language-selector.jsx`, `settings-menu.jsx`) y `detectLocale`: así un navegador en
+  `es-AR` o `es-419` cae en `es` y nunca se ofrece un idioma sin mensajes.
+- Para volver a ofrecer un idioma: agregarlo a `KEEP_LOCALES` del loader (el resto sale solo).
 
 ## 4. Presupuesto de alto [PROPUESTO]
 
