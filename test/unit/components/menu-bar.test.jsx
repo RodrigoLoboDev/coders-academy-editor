@@ -10,6 +10,12 @@ import {Provider} from 'react-redux';
 import VM from 'scratch-vm';
 
 describe('MenuBar Component', () => {
+    // El jsdom de esta versión de jest no trae localStorage y el botón de modo oscuro (dark-mode.js)
+    // lo lee al montarse.
+    beforeAll(() => {
+        global.localStorage = {getItem: () => null, setItem: () => {}, removeItem: () => {}};
+    });
+
     const store = configureStore()({
         locales: {
             isRtl: false,

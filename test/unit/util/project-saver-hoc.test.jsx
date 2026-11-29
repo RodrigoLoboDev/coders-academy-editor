@@ -316,6 +316,7 @@ describe('projectSaverHOC', () => {
                 store={store}
                 vm={vm}
                 onShowSavingAlert={mockedShowSavingAlert}
+                onUpdateProjectData={jest.fn(() => Promise.resolve({id: 1}))}
             />
         );
         mounted.setProps({
@@ -325,7 +326,10 @@ describe('projectSaverHOC', () => {
         expect(mockedShowSavingAlert).toHaveBeenCalled();
     });
 
-    test('if project is changed, it should autosave after interval', () => {
+    // Autosave periódico deshabilitado a propósito (decisión Coders Academy, 07/08/2026, ver el
+    // comentario en project-saver-hoc.jsx): solo se guarda con "Guardar ahora". Estos tests
+    // verifican esa decisión; si se reactiva el autoguardado, invertirlos.
+    test('if project is changed, it should NOT autosave after interval (autosave disabled)', () => {
         const Component = () => <div />;
         const WrappedComponent = projectSaverHOC(Component);
         const mockedAutoUpdate = jest.fn(() => Promise.resolve());
@@ -345,10 +349,10 @@ describe('projectSaverHOC', () => {
         });
         // Fast-forward until all timers have been executed
         jest.runAllTimers();
-        expect(mockedAutoUpdate).toHaveBeenCalled();
+        expect(mockedAutoUpdate).not.toHaveBeenCalled();
     });
 
-    test('if project is changed several times in a row, it should only autosave once', () => {
+    test('if project is changed several times in a row, it should still NOT autosave (autosave disabled)', () => {
         const Component = () => <div />;
         const WrappedComponent = projectSaverHOC(Component);
         const mockedAutoUpdate = jest.fn(() => Promise.resolve());
@@ -377,7 +381,7 @@ describe('projectSaverHOC', () => {
         });
         // Fast-forward until all timers have been executed
         jest.runAllTimers();
-        expect(mockedAutoUpdate).toHaveBeenCalledTimes(1);
+        expect(mockedAutoUpdate).not.toHaveBeenCalled();
     });
 
     test('if project is not changed, it should not autosave after interval', () => {

@@ -212,10 +212,15 @@ Hecho:
   (`gui.jsx`, `containers/gui.jsx`, `menu-bar.jsx`). `lib/blocks.js` ya no hace `require('cat-blocks')`, que era
   una segunda copia de scratch-blocks dentro de `gui.js`. `blocksId` de `gui.jsx` queda en `'original'`.
 
+Limpieza hecha el 29/11/2026:
+- `cat-blocks` ya no está en `package.json` (se regeneró `package-lock.json` con npm).
+- `coming-soon/aww-cat.png` y `cool-cat.png` se borraron: los mensajes "próximamente" usan emojis.
+- Los 4 suites de tests que fallaban desde antes se corrigieron (47/47 en verde): el autoguardado
+  periódico está desactivado a propósito (07/08/2026), así que su test ahora verifica que NO guarde;
+  el proyecto se trae con `fetch` (no `storage.load`); `save-status` necesita `projectState`; y
+  `babel-plugin-react-intl` (que pide `.babelrc`) faltaba como devDependency.
+
 Pendiente / a propósito sin tocar:
-- La dependencia `cat-blocks` sigue en `package.json` (ya sin uso ni en el bundle): quitarla obliga a
-  regenerar `package-lock.json` con npm; hacerlo en una máquina con Node, no a mano.
-- `coming-soon/aww-cat.png`, `cool-cat.png`: gato en mensajes "próximamente"; no se ven en el flujo normal.
 - Otros íconos de Scratch con estilo propio (bandera verde, stop, categorías) no se tocaron: no son marca.
 - Política de marca (CLAUDE.md): **no usar el nombre ni el logo "Scratch" en la UI**. Reemplazar el gato
   de los botones ayuda a cumplirla.

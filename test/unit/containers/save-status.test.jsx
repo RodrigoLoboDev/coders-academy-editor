@@ -8,7 +8,9 @@ import {AlertTypes} from '../../../src/lib/alerts/index.jsx';
 
 // Stub the manualUpdateProject action creator for later testing
 jest.mock('../../../src/reducers/project-state', () => ({
-    manualUpdateProject: jest.fn(() => ({type: 'stubbed'}))
+    manualUpdateProject: jest.fn(() => ({type: 'stubbed'})),
+    createProject: jest.fn(() => ({type: 'stubbed'})),
+    getIsShowingWithoutId: jest.fn(() => false)
 }));
 
 describe('SaveStatus container', () => {
@@ -17,6 +19,7 @@ describe('SaveStatus container', () => {
     test('if there are inline messages, they are shown instead of save now', () => {
         const store = mockStore({
             scratchGui: {
+                projectState: {loadingState: 'SHOWING_WITH_ID'},
                 projectChanged: true,
                 alerts: {
                     alertsList: [
@@ -37,6 +40,7 @@ describe('SaveStatus container', () => {
     test('save now is shown if there are project changes and no inline messages', () => {
         const store = mockStore({
             scratchGui: {
+                projectState: {loadingState: 'SHOWING_WITH_ID'},
                 projectChanged: true,
                 alerts: {
                     alertsList: []
@@ -59,6 +63,7 @@ describe('SaveStatus container', () => {
     test('neither is shown if there are no project changes or inline messages', () => {
         const store = mockStore({
             scratchGui: {
+                projectState: {loadingState: 'SHOWING_WITH_ID'},
                 projectChanged: false,
                 alerts: {
                     alertsList: []

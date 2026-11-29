@@ -4,7 +4,6 @@ import configureStore from 'redux-mock-store';
 import {mountWithIntl} from '../../helpers/intl-helpers.jsx';
 
 import ProjectFetcherHOC from '../../../src/lib/project-fetcher-hoc.jsx';
-import storage from '../../../src/lib/storage';
 import {LoadingState} from '../../../src/reducers/project-state';
 
 jest.mock('react-ga');
@@ -36,14 +35,20 @@ describe('ProjectFetcherHOC', () => {
     });
     test('when there is a reduxProjectId and isFetchingWithProjectId is true, it loads the project', () => {
         const mockedOnFetchedProject = jest.fn();
-        const originalLoad = storage.load;
-        storage.load = jest.fn((type, id) => Promise.resolve({data: id}));
+        // El proyecto se trae de la API de Coders Academy con fetch (fetch-project-from-server.js),
+        // no con storage.load: se simula la respuesta de esa API.
+        const originalFetch = global.fetch;
+        global.fetch = jest.fn(() => Promise.resolve({
+            ok: true,
+            json: () => Promise.resolve({title: 'Mi proyecto', projectJson: {targets: []}, assets: []})
+        }));
         const Component = ({projectId}) => <div>{projectId}</div>;
         const WrappedComponent = ProjectFetcherHOC(Component);
         const mounted = mountWithIntl(
             <WrappedComponent
                 store={store}
                 onFetchedProjectData={mockedOnFetchedProject}
+                onSetProjectTitle={jest.fn()}
             />
         );
         mounted.setProps({
@@ -51,14 +56,12 @@ describe('ProjectFetcherHOC', () => {
             isFetchingWithId: true,
             loadingState: LoadingState.FETCHING_WITH_ID
         });
-        expect(storage.load).toHaveBeenLastCalledWith(
-            storage.AssetType.Project, '100', storage.DataFormat.JSON
-        );
-        storage.load = originalLoad;
-        // nextTick needed since storage.load is async, and onFetchedProject is called in its then()
-        process.nextTick(
-            () => expect(mockedOnFetchedProject)
-                .toHaveBeenLastCalledWith('100', LoadingState.FETCHING_WITH_ID)
-        );
+        expect(global.fetch.mock.calls[0][0]).toMatch(/\/100$/);
+        // fetch y onFetchedProjectData son asíncronos: se espera a que corran antes de verificar.
+        return new Promise(resolve => setImmediate(resolve)).then(() => {
+            global.fetch = originalFetch;
+            expect(mockedOnFetchedProject)
+                .toHaveBeenLastCalledWith(JSON.stringify({targets: []}), LoadingState.FETCHING_WITH_ID);
+        });
     });
 });
