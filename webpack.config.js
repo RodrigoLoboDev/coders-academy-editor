@@ -45,6 +45,14 @@ const baseConfig = new ScratchWebpackConfigBuilder(
         }
     })
     .addModuleRule({
+        // Recorta las traducciones de scratch-l10n a pocos idiomas, solo donde el import lleva
+        // `?subset` (reproductor de /jugar/:id). Ver scripts/l10n-subset-loader.js.
+        test: /scratch-l10n[\\/]locales[\\/].*-msgs\.js$/,
+        resourceQuery: /subset/,
+        enforce: 'pre',
+        use: path.resolve(__dirname, 'scripts/l10n-subset-loader.js')
+    })
+    .addModuleRule({
         test: /\.(svg|png|wav|mp3|gif|jpg)$/,
         resourceQuery: /^$/, // reject any query string
         type: 'asset' // let webpack decide on the best type of asset
@@ -144,6 +152,8 @@ const buildConfig = baseConfig.clone()
         },
         entry: {
             gui: './src/playground/index.jsx',
+            // 29/11/2026 — reproductor liviano de /jugar/:id (ver playground/jugar.jsx).
+            jugar: './src/playground/jugar.jsx',
             ...(buildDevTools ? {
                 blocksonly: './src/playground/blocks-only.jsx',
                 compatibilitytesting: './src/playground/compatibility-testing.jsx',
@@ -162,6 +172,13 @@ const buildConfig = baseConfig.clone()
         // (apps/actividades: "Coders Academy — Actividades", apps/web: "Coders Academy"). Los
         // otros 3 entries (blocksonly/compatibilitytesting/player) son herramientas internas de
         // dev, no se sirven en producción — quedan con su título descriptivo tal cual estaba.
+        title: 'Coders Academy — Crear'
+    }))
+    .addPlugin(new HtmlWebpackPlugin({
+        ...commonHtmlWebpackPluginOptions,
+        chunks: ['jugar'],
+        filename: 'jugar.html',
+        template: 'src/playground/index.ejs',
         title: 'Coders Academy — Crear'
     }))
     .addPlugin(new CopyWebpackPlugin({

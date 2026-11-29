@@ -145,7 +145,7 @@ celular (390x844 y 844x390): una ventana de Chrome no baja de ~500px de ancho.
 
 El sitio es una app que se arma en el navegador (un solo `index.html`), y los bots de WhatsApp o las
 redes no ejecutan JavaScript: sin esto todos los proyectos se veían con el mismo título genérico. Por eso
-`vercel.json` manda `/jugar/:id` a la función `api/jugar.js`, que trae el `index.html` real y el
+`vercel.json` manda `/jugar/:id` a la función `api/jugar.js`, que trae el `jugar.html` (el reproductor liviano, ver DESIGN.md 3d; si no está, el `index.html` del editor) y el
 proyecto de la API pública y devuelve el mismo HTML con las etiquetas `og:`/`twitter:` (título del
 proyecto, miniatura y una descripción **fija**; los proyectos no tienen campo de descripción). Para una
 persona no cambia nada. Reglas a no romper:

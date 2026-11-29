@@ -136,10 +136,34 @@ Reglas:
   muestra "Está tardando más de lo normal… recargá la página". No usar nada que dependa de JS ahí.
 - Cualquier dependencia nueva pesada se mide contra este número antes de aceptarla.
 
-Opciones evaluadas y **no hechas** (costo/riesgo alto para la ganancia): dividir en chunks y un bundle solo
-para `/jugar` (quita el editor completo de la vista pública; es un cambio de build grande y no se puede
-probar sin compilar en Vercel); nombres con hash + `immutable` (no reduce la primera descarga). Si los padres
-se quejan de la carga en celular con datos, el candidato es el bundle de solo reproductor.
+### Reproductor liviano de `/jugar/:id` [HECHO 29/11/2026, medido en local]
+
+`/jugar/:id` ya no descarga el editor. Tiene su **propia entrada de webpack** (`jugar` → `jugar.html` +
+`jugar.js`, `src/playground/jugar.jsx`) que importa solo lo necesario para ejecutar el proyecto
+(scratch-vm, render, audio, escenario) y deja afuera bloques, disfraces, sonidos, bibliotecas, menús,
+tutoriales y el editor de dibujo.
+
+| | `gui.js` (editor) | `jugar.js` (reproductor) |
+|---|---|---|
+| Sin comprimir | 17,2 MB | **7,8 MB** (−55 %) |
+| Brotli (calidad máxima, local) | 4,1 MB | **2,8 MB** (−32 %) |
+
+Qué lo hace posible (si se toca, mantener el criterio):
+- `containers/player-gui.jsx`: equivale a `containers/gui.jsx` + la rama `isPlayerOnly` de `components/gui/gui.jsx`,
+  sin importar nada del editor. **Si cambia esa rama del GUI, replicar el cambio acá.**
+- `lib/player-app-state-hoc.jsx` + `reducers/player-gui.js`: el mismo store sin el reducer de scratch-paint, sin
+  `toolbox` (importa scratch-blocks entero, ~2 MB) y sin `cards` (tutoriales). **Si el reproductor empieza a leer
+  otro `state.scratchGui.<algo>`, agregarlo en `player-gui.js`.**
+- `reducers/player-locales.js` + `scripts/l10n-subset-loader.js`: traducciones recortadas a `en`/`es`/`es-419`
+  (el editor sigue con los ~60 idiomas). Copia de `reducers/locales.js`: cambiar los dos a la vez.
+- `api/jugar.js` sirve `/jugar.html` y, si no está, cae a `/index.html` (el editor también sabe reproducir
+  `/jugar/:id`, por eso esa ruta se conserva en `render-gui.jsx`).
+- No pone `onbeforeunload` (el editor sí, para no perder cambios): el reproductor ya no pregunta "¿salir del sitio?".
+
+Lo que **no** se quitó: `scratch-vm` completo (3,7 MB, incluye las extensiones) y las fuentes del renderer
+(1,4 MB); sacarlas es riesgoso para la ganancia. Siguen pendientes, y no hechos: nombres con hash +
+`immutable` (no reduce la primera descarga) y recortar idiomas del editor (decisión de producto: cambia
+la lista del selector de idioma).
 
 ## 4. Presupuesto de alto [PROPUESTO]
 

@@ -21,6 +21,12 @@ const fetchWithTimeout = (url, timeoutMs) => {
     return fetch(url, {signal: controller.signal}).finally(() => clearTimeout(timer));
 };
 
+const fetchHtml = async pathname => {
+    const response = await fetchWithTimeout(`${SITE_URL}${pathname}`, INDEX_TIMEOUT_MS);
+    if (!response.ok) throw new Error(response.status);
+    return response.text();
+};
+
 // Solo trae lo que la vista previa necesita (título y miniatura). `authorFirstName` también llega
 // en esta respuesta pública, pero a propósito no se usa: el nombre del alumno no va en la vista previa.
 const fetchProject = async projectId => {
@@ -39,10 +45,11 @@ module.exports = async (req, res) => {
 
     let html;
     try {
-        // /index.html es un archivo estático real: no pasa por la regla de /jugar/:id (no hay bucle).
-        const indexResponse = await fetchWithTimeout(`${SITE_URL}/index.html`, INDEX_TIMEOUT_MS);
-        if (!indexResponse.ok) throw new Error(indexResponse.status);
-        html = await indexResponse.text();
+        // /jugar.html es el reproductor liviano (entrada `jugar`, ~la mitad de peso que el editor);
+        // si por algún motivo no está, se cae al /index.html del editor, que también sabe
+        // reproducir /jugar/:id. Los dos son archivos estáticos reales: no pasan por la regla de
+        // /jugar/:id (no hay bucle).
+        html = await fetchHtml('/jugar.html').catch(() => fetchHtml('/index.html'));
     } catch {
         res.status(502).send('No se pudo cargar la página. Probá de nuevo en unos segundos.');
         return;
