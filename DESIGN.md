@@ -218,6 +218,18 @@ reemplazar en los `.css`):
 - Encabezado de `/jugar/:id`: mismo azul marino y línea amarilla que la barra (en el modo horizontal de
   celular no lleva la línea).
 
+### Guardado y pista del pliegue [HECHO 29/11/2026, sin desplegar]
+
+- **"Guardar ahora" (`menu-bar/save-status.jsx` + `.css`):** ya existía fuera de Archivo (lado derecho de la barra,
+  solo con cambios sin guardar) pero como texto suelto. Ahora es un botón amarillo de la marca con ícono Lucide
+  `save`. La lógica no cambia (`manualUpdateProject` / `createProject`, mensajes "Guardando…" y "Proyecto
+  guardado" intactos). **Estado nuevo:** sin cambios en un proyecto ya guardado queda fijo "✓ Guardado" (antes no
+  se mostraba nada y no se sabía si estaba a salvo). "Guardado" es un texto sin traducción oficial: en inglés
+  se vería en español. `Cmd/Ctrl+S` ya existía (`handleKeyPress` de `menu-bar.jsx`), no se agregó.
+- **Pista del panel plegable:** la categoría elegida lleva un chevroncito (`‹` abierto, `›` plegado; CSS en
+  `gui.css`, clase `coders-flyout-collapsed` que pone `collapsible-flyout.js`) y una ayuda al pasar el mouse
+  ("Tocá de nuevo para ocultar los bloques" / "Tocá para mostrar los bloques").
+
 ## 4. Presupuesto de alto [PROPUESTO]
 
 Para que entre en 440 px útiles sin scroll de página, el alto se reparte así (de arriba a abajo):

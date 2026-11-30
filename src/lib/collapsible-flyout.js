@@ -26,6 +26,18 @@ export default function installCollapsibleFlyout (ScratchBlocks) {
         return Boolean(this.flyoutCollapsed_);
     };
 
+    // Ayuda al pasar el mouse por la categoría elegida: avisa que se puede ocultar/mostrar el panel
+    // (junto con el chevroncito de gui.css). Se llama al elegir categoría y al plegar/abrir.
+    Toolbox.prototype.updateCategoryHints = function () {
+        if (!this.categoryMenu_) return;
+        const hint = this.isFlyoutCollapsed() ?
+            'Tocá para mostrar los bloques' :
+            'Tocá de nuevo para ocultar los bloques';
+        this.categoryMenu_.categories_.forEach(category => {
+            if (category.item_) category.item_.title = category === this.selectedItem_ ? hint : '';
+        });
+    };
+
     Toolbox.prototype.setFlyoutCollapsed = function (collapsed) {
         if (collapsed === this.isFlyoutCollapsed()) return;
         const flyout = this.flyout_;
@@ -38,6 +50,9 @@ export default function installCollapsibleFlyout (ScratchBlocks) {
 
         this.flyoutCollapsed_ = collapsed;
         this.width = newWidth;
+        // gui.css dibuja el chevroncito de la categoría elegida (‹ abierto, › plegado) según esta clase.
+        this.HtmlDiv.classList.toggle('coders-flyout-collapsed', collapsed);
+        this.updateCategoryHints();
         flyout.svgGroup_.style.visibility = collapsed ? 'hidden' : '';
         workspace.resize();
 

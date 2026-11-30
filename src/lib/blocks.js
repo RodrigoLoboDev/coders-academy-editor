@@ -96,6 +96,8 @@ export default function (vm) {
             this.selectedItem_.setSelected(true);
             this.showCategory_(this.selectedItem_);
         }
+        // collapsible-flyout.js: ayuda al pasar el mouse sobre la categoría elegida.
+        this.updateCategoryHints();
     };
 
     ScratchBlocks.Toolbox.prototype.refreshSelection = function () {
