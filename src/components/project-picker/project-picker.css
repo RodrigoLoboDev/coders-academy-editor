@@ -1,7 +1,7 @@
 /*
  * 13/08/2026 — repaletizado de navy+indigo/ámbar (marca, mismo tono que access-gate.css) a la
  * paleta neutra "mBlock" que ya usa el editor en sí en modo oscuro (gui.css sesión 34: marco
- * #000000, panel base #1F1F1F, superficie elevada #363636, texto #E5E5E5) — este picker es la
+ * #0F1629, panel base #1A1A2E, superficie elevada #2B3556, texto #E8EDFF) — este picker es la
  * pantalla que se ve justo antes/después de estar en el editor, tenía menos sentido que rompiera
  * a un tono de color distinto (navy) en vez de sentirse parte de la misma superficie. Esquinas
  * también menos redondeadas en toda la pantalla (24px→12px el card, y el resto escalado en
@@ -61,7 +61,7 @@
     justify-self: center;
     gap: 6px;
     padding: 4px;
-    background: #363636;
+    background: #2B3556;
     border-radius: 8px;
 }
 
@@ -72,7 +72,7 @@
     padding: 8px 16px;
     font-size: 0.92rem;
     font-weight: bold;
-    color: #b3b3b3;
+    color: #B8B8D1;
     background: none;
     border: none;
     border-radius: 6px;
@@ -81,7 +81,7 @@
 }
 
 .tabButton:hover {
-    color: #e5e5e5;
+    color: #E8EDFF;
 }
 
 .tabButtonActive {
@@ -133,7 +133,7 @@
     flex-direction: column;
     min-width: 0;
     aspect-ratio: 1;
-    background: #363636;
+    background: #2B3556;
     border: 2px solid transparent;
     border-radius: 10px;
     cursor: pointer;
@@ -255,7 +255,7 @@
     flex-direction: column;
     min-width: 0;
     aspect-ratio: 1;
-    background: #363636;
+    background: #2B3556;
     border: 2px solid transparent;
     border-radius: 10px;
     overflow: hidden;
@@ -265,7 +265,7 @@
     position: relative;
     flex: 3;
     min-height: 0;
-    background: #000000;
+    background: #0F1629;
 }
 
 .taskThumb {
@@ -309,7 +309,7 @@
 .taskTitle {
     font-size: 0.85rem;
     font-weight: normal;
-    color: #e5e5e5;
+    color: #E8EDFF;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -320,7 +320,7 @@
     margin: 0;
     font-size: 0.75rem;
     line-height: 1.4;
-    color: #b3b3b3;
+    color: #B8B8D1;
     overflow: hidden;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -381,7 +381,7 @@
     width: 100%;
     max-width: 420px;
     padding: 28px;
-    background: #1f1f1f;
+    background: #1A1A2E;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
@@ -399,11 +399,11 @@
     margin: 0 0 24px;
     font-size: 0.98rem;
     line-height: 1.5;
-    color: #b3b3b3;
+    color: #B8B8D1;
 }
 
 .confirmText strong {
-    color: #e5e5e5;
+    color: #E8EDFF;
 }
 
 .confirmActions {

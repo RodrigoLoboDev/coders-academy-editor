@@ -208,7 +208,7 @@
    la imagen del sprite/disfraz/fondo dentro de la tarjeta no se toca. Cubre el modal "Elige un
    objeto"/"Elige un fondo"/"Elige una extensión", que comparten este mismo componente. */
 :global([data-theme="dark"]) .library-item {
-    background: #363636;
-    color: #e5e5e5;
+    background: #2B3556;
+    color: #E8EDFF;
     border-color: rgba(255, 255, 255, 0.15);
 }

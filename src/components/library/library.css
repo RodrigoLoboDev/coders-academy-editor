@@ -91,9 +91,9 @@
    mismo componente (Library). Cada tarjeta individual (library-item.css) se deja sin tocar, mismo
    criterio que los sprites. */
 :global([data-theme="dark"]) .library-scroll-grid {
-    background: #1f1f1f;
+    background: #1A1A2E;
 }
 
 :global([data-theme="dark"]) .library-category-title {
-    color: #e5e5e5;
+    color: #E8EDFF;
 }

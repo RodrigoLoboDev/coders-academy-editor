@@ -4,7 +4,7 @@
  * dueño natural de este componente.
  * 14/08/2026 — repaletizado de navy (#161e33, resabio de la marca vieja) a la paleta neutra
  * "mBlock" que ya usa el resto del chrome oscuro del editor (project-picker.css/
- * template-picker.css: fondo #1f1f1f, backdrop rgba(5,8,18,0.72), texto secundario #b3b3b3) —
+ * template-picker.css: fondo #1A1A2E, backdrop rgba(5,8,18,0.72), texto secundario #B8B8D1) —
  * había quedado como el último modal sin repaletizar. white-space: normal explícito en .backdrop
  * y .title por el mismo motivo que esos dos archivos: este modal vive anidado adentro de un div
  * con white-space: nowrap en render-gui.jsx (sessionInfoStyle) — sin el reset, un título largo
@@ -28,7 +28,7 @@
     width: 100%;
     max-width: 380px;
     padding: 28px;
-    background: #1f1f1f;
+    background: #1A1A2E;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
@@ -46,7 +46,7 @@
 .subtitle {
     margin: 0 0 22px;
     font-size: 0.9rem;
-    color: #b3b3b3;
+    color: #B8B8D1;
 }
 
 /* 13/08/2026 — lado a lado, 50% cada uno, en vez de apilados de ancho completo. min-width: 0 es

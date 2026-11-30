@@ -38,7 +38,7 @@
     max-width: 1160px;
     height: min(84vh, 800px);
     border-radius: 12px;
-    background: #1f1f1f;
+    background: #1A1A2E;
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     overflow: hidden;
@@ -67,8 +67,8 @@
     box-sizing: border-box;
     padding: 10px 14px 10px 38px;
     font-size: 0.95rem;
-    color: #e5e5e5;
-    background: #363636;
+    color: #E8EDFF;
+    background: #2B3556;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 8px;
     outline: none;
@@ -100,7 +100,7 @@
     width: 36px;
     height: 36px;
     font-size: 1.1rem;
-    color: #b3b3b3;
+    color: #B8B8D1;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 8px;
@@ -132,7 +132,7 @@
     min-height: 0;
     overflow: hidden;
     border-radius: 8px 8px 0 0;
-    background: #000000;
+    background: #0F1629;
 }
 
 .thumb {
@@ -172,7 +172,7 @@
 .itemTitle {
     font-size: 0.85rem;
     font-weight: normal;
-    color: #e5e5e5;
+    color: #E8EDFF;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -182,7 +182,7 @@
 .itemSubtitle {
     margin-top: 2px;
     font-size: 0.72rem;
-    color: #b3b3b3;
+    color: #B8B8D1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -201,7 +201,7 @@
     height: 26px;
     font-size: 1.1rem;
     line-height: 1;
-    color: #b3b3b3;
+    color: #B8B8D1;
     background: none;
     border: none;
     border-radius: 4px;
@@ -221,7 +221,7 @@
     right: 0;
     min-width: 148px;
     padding: 4px;
-    background: #363636;
+    background: #2B3556;
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 8px;
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
@@ -238,7 +238,7 @@
     padding: 6px 8px;
     font-size: 0.72rem;
     font-weight: 600;
-    color: #e5e5e5;
+    color: #E8EDFF;
     background: none;
     border: none;
     border-radius: 4px;
@@ -258,8 +258,8 @@
     font-size: 0.85rem;
     font-weight: bold;
     font-family: inherit;
-    color: #e5e5e5;
-    background: #000000;
+    color: #E8EDFF;
+    background: #0F1629;
     border: 1px solid rgba(108, 123, 255, 0.6);
     border-radius: 3px;
     outline: none;
@@ -304,7 +304,7 @@
 }
 
 .footerButtonSecondary {
-    color: #e5e5e5;
+    color: #E8EDFF;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.14);
 }
@@ -325,7 +325,7 @@
 .hint {
     margin-top: 8px;
     font-size: 0.95rem;
-    color: #b3b3b3;
+    color: #B8B8D1;
     text-align: center;
 }
 
@@ -341,7 +341,7 @@
 }
 
 .confirmCancelButton {
-    color: #e5e5e5;
+    color: #E8EDFF;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.14);
 }

@@ -348,26 +348,33 @@ $fade-out-distance: 15px;
    FONDOS (workspace de bloques, escenario, lista de sprites, biblioteca/tutoriales) y el TEXTO
    sobre esos fondos — los bloques en sí, los botones y las imágenes de los sprites NO cambian
    (ver src/lib/themes/dark/index.js para el fix de los colores de bloques).
-   Paso 2 — paleta re-alineada a los tonos reales de mBlock (analizados pixel a pixel desde una
-   captura, ver docs/scratch-editor-integration.md): marco/recesado #000000, panel base #1F1F1F,
-   superficie elevada #363636, texto #E5E5E5. Reemplaza los navys (#0F1629/#1C2440) usados en la
-   primera pasada de esta misma sesión — esos quedan solo en la barra superior propia (mismo
-   criterio: la barra es marca, el editor en sí sigue la paleta neutra de mBlock). */
+   29/11/2026 — paleta del marco oscuro con los tonos de la marca (antes grises neutros tomados de
+   mBlock, 14/08/2026): marco/recesado #0F1629 (azul marino profundo, el del splash), panel base #1A1A2E
+   (`--brand-ink`), superficie elevada #2B3556, texto #E8EDFF (`--text-on-dark`) y #B8B8D1
+   (`--text-on-dark-secondary`). Es la misma tabla en todos los .css del editor: para cambiarla, buscar y
+   reemplazar esos hex. */
 :global([data-theme="dark"]) .body-wrapper {
-    background-color: #1f1f1f;
+    background-color: #1A1A2E;
 }
 
 :global([data-theme="dark"]) .tab {
-    background-color: #000000;
-    color: #b3b3b3;
+    background-color: #0F1629;
+    color: #B8B8D1;
 }
 
 :global([data-theme="dark"]) .tab:hover {
-    background-color: #141414;
+    background-color: #131A30;
 }
 
 :global([data-theme="dark"]) .tab.is-selected {
-    background-color: #1f1f1f;
+    background-color: #1A1A2E;
+}
+
+/* 29/11/2026 — pestaña elegida (Código/Disfraces/Sonidos): filo amarillo de la marca arriba. Es solo
+   decorativo (la selección ya se distingue por el color del texto, el ícono y el alto), así que el
+   bajo contraste del amarillo sobre fondo claro no importa; en modo oscuro da 9,5:1. */
+.tab.is-selected {
+    box-shadow: inset 0 3px 0 #F5B800;
 }
 
 /* Sesión 34 — a pedido del usuario, se saca el nombre de categoría que aparecía arriba de los

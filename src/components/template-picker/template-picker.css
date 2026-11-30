@@ -1,7 +1,7 @@
 /*
  * 13/08/2026 — repaletizado de navy+indigo/ámbar (marca, mismo tono que access-gate.css) a la
  * paleta neutra "mBlock" que ya usa el editor en sí en modo oscuro (gui.css sesión 34: marco
- * #000000, panel base #1F1F1F, superficie elevada #363636, texto #E5E5E5) — mismo cambio que
+ * #0F1629, panel base #1A1A2E, superficie elevada #2B3556, texto #E8EDFF) — mismo cambio que
  * project-picker.css, mismo motivo: este picker es la pantalla que se ve justo antes/después de
  * estar en el editor, tenía menos sentido que rompiera a un tono de color distinto (navy) en vez
  * de sentirse parte de la misma superficie. Esquinas también menos redondeadas en toda la pantalla
@@ -81,7 +81,7 @@
 .subtitle {
     margin: 4px 0 0;
     font-size: 0.85rem;
-    color: #b3b3b3;
+    color: #B8B8D1;
     text-align: center;
 }
 
@@ -106,7 +106,7 @@
     flex-direction: column;
     min-width: 0;
     aspect-ratio: 1;
-    background: #363636;
+    background: #2B3556;
     border: 2px solid transparent;
     border-radius: 10px;
     cursor: pointer;
@@ -270,7 +270,7 @@
     overflow-y: auto;
     margin: auto;
     padding: 28px;
-    background: #1f1f1f;
+    background: #1A1A2E;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
@@ -286,7 +286,7 @@
 .panelSubtitle {
     margin: 0 0 20px;
     font-size: 0.92rem;
-    color: #b3b3b3;
+    color: #B8B8D1;
 }
 
 .label {
@@ -294,7 +294,7 @@
     margin: 16px 0 6px;
     font-size: 0.8rem;
     font-weight: bold;
-    color: #b3b3b3;
+    color: #B8B8D1;
 }
 
 .label:first-of-type {
@@ -309,8 +309,8 @@
     padding: 12px 14px;
     font-size: 0.95rem;
     font-family: inherit;
-    color: #e5e5e5;
-    background: #363636;
+    color: #E8EDFF;
+    background: #2B3556;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 8px;
     outline: none;
@@ -334,7 +334,7 @@
 }
 
 /* 13/08/2026 — editor de pasos de la misión (ObjectiveListEditor), reemplaza al textarea libre.
-   Mismo color de superficie que .input (#363636) por fila, número en un círculo ámbar (mismo tono
+   Mismo color de superficie que .input (#2B3556) por fila, número en un círculo ámbar (mismo tono
    que el resto de los acentos de marca del editor) en vez de depender del list-style nativo. */
 .objectiveList {
     display: flex;
@@ -375,7 +375,7 @@
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 8px;
-    color: #b3b3b3;
+    color: #B8B8D1;
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease;
 }
@@ -396,7 +396,7 @@
     padding: 8px 14px;
     font-size: 0.85rem;
     font-weight: bold;
-    color: #b3b3b3;
+    color: #B8B8D1;
     background: none;
     border: 1px dashed rgba(255, 255, 255, 0.18);
     border-radius: 8px;
@@ -410,8 +410,8 @@
 }
 
 .select option {
-    background: #363636;
-    color: #e5e5e5;
+    background: #2B3556;
+    color: #E8EDFF;
 }
 
 .newButton {
@@ -451,7 +451,7 @@
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 8px;
-    color: #e5e5e5;
+    color: #E8EDFF;
     font-size: 0.9rem;
     font-weight: bold;
     cursor: pointer;
@@ -474,8 +474,8 @@
     padding: 10px 12px;
     font-size: 0.9rem;
     text-align: left;
-    color: #e5e5e5;
-    background: #363636;
+    color: #E8EDFF;
+    background: #2B3556;
     border: none;
     border-radius: 8px;
     cursor: pointer;
@@ -506,8 +506,8 @@
     gap: 8px;
     padding: 8px 12px;
     font-size: 0.85rem;
-    color: #b3b3b3;
-    background: #363636;
+    color: #B8B8D1;
+    background: #2B3556;
     border-radius: 8px;
 }
 

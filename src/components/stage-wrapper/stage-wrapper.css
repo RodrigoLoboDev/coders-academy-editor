@@ -31,7 +31,7 @@
 
 /* Sesión 34 — fondo alrededor del escenario en modo pantalla completa. */
 :global([data-theme="dark"]) .stage-wrapper.full-screen {
-    background-color: #1f1f1f;
+    background-color: #1A1A2E;
 }
 
 /* 21/11/2026 — vista pública /jugar/:id (isPlayerOnly): los controles (bandera verde y stop) van

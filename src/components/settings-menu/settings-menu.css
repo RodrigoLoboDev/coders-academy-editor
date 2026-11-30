@@ -15,7 +15,7 @@
 
 /* Fondo oscuro, línea divisoria, texto blanco — pedido explícito del usuario. Mismo lenguaje
    visual que el resto de los menús desplegables del editor (ej. TemplateMenu en
-   template-picker.css): superficie #1f1f1f, ítems separados por una línea sutil. */
+   template-picker.css): superficie #1A1A2E, ítems separados por una línea sutil. */
 .dropdown {
     position: absolute;
     top: calc(100% + 8px);
@@ -23,7 +23,7 @@
     z-index: 50;
     min-width: 180px;
     padding: 6px;
-    background: #1f1f1f;
+    background: #1A1A2E;
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 10px;
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);

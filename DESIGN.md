@@ -184,6 +184,40 @@ pedido de Rodrigo.
   `es-AR` o `es-419` cae en `es` y nunca se ofrece un idioma sin mensajes.
 - Para volver a ofrecer un idioma: agregarlo a `KEEP_LOCALES` del loader (el resto sale solo).
 
+## 3e. Identidad visual Coders Academy [HECHO 29/11/2026, sin desplegar]
+
+El layout no cambia (es el de Scratch a propósito: los chicos y las docentes lo conocen); cambia la piel.
+Colores de la marca según `/DESIGN.md` del monorepo (los hex solo se escriben ahí; acá van para poder buscar y
+reemplazar en los `.css`):
+
+| Dónde | Valor | Token |
+|---|---|---|
+| Barra superior del editor y del reproductor (fija, no cambia con el tema) | `#16213E` | `--brand-navy` |
+| Línea de 2 px bajo esa barra; filo de 3 px arriba de la pestaña elegida | `#F5B800` | `--brand-yellow` |
+| Marco/recesado del modo oscuro (pestañas, pantallas de acceso, encabezado de paneles) | `#0F1629` | azul marino profundo (el del splash y del manifest de la plataforma) |
+| Panel base del modo oscuro | `#1A1A2E` | `--brand-ink` |
+| Superficie elevada del modo oscuro (inputs, ítems) | `#2B3556` | tono propio (navy aclarado) |
+| Texto del modo oscuro: principal / secundario | `#E8EDFF` / `#B8B8D1` | `--text-on-dark` / `--text-on-dark-secondary` |
+| Azul de interacción (selección de objeto, pestaña elegida, botones) | `#6C7BFF` (`$looks-secondary` en `src/css/colors.css`) | ≈ `--brand-blue-on-dark` |
+
+- Historia: la barra era navy (sesión 34), pasó al negro neutro "mBlock" el 14/08/2026 y los paneles oscuros a
+  grises neutros; el 29/11/2026 todo vuelve a la marca. Se reemplazaron los grises `#1f1f1f/#000000/#363636/
+  #141414/#e5e5e5/#b3b3b3` en los 22 `.css` del editor (una sola tabla; mismo criterio de jerarquía: marco más
+  oscuro que la superficie).
+- **No se tocan** los colores de las categorías de bloques ni de los bloques (viven en `scratch-blocks`, son
+  parte de cómo se enseña) ni el modo claro (azules claros de Scratch).
+- **Logo:** `src/components/menu-bar/coders-logo.svg` (antes `scratch-logo.svg`, que ya era texto): marca `</>`
+  en un cuadrado amarillo + "Coders Academy Editor". Lo usan la barra del editor, la pantalla completa del
+  escenario (`stage-header`) y el encabezado de `/jugar/:id` (`public-player`). El texto usa la tipografía del
+  sistema; si se quiere fijo hay que convertirlo a trazos.
+- **Favicon y splash:** `static/favicon.svg` (misma marca) más `<link rel="icon" type="image/svg+xml">`
+  (`favicon.ico` queda de respaldo, aún con el diseño viejo) y la marca sobre el spinner en `index.ejs`.
+- **Íconos de las pestañas** (`gui/icon--code|costumes|sounds.svg`): Lucide `blocks`, `brush` y `volume-2`
+  (ISC), con trazo `#6C7BFF` fijo porque se cargan como `<img>`; sin seleccionar se ven grises por el filtro
+  de `gui.css`. El `</>` se reserva para "agregar objeto" y la marca.
+- Encabezado de `/jugar/:id`: mismo azul marino y línea amarilla que la barra (en el modo horizontal de
+  celular no lleva la línea).
+
 ## 4. Presupuesto de alto [PROPUESTO]
 
 Para que entre en 440 px útiles sin scroll de página, el alto se reparte así (de arriba a abajo):

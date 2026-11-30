@@ -62,8 +62,8 @@ import dropdownCaret from './dropdown-caret.svg';
 import aboutIcon from './icon--about.svg';
 import fileIcon from './icon--file.svg';
 
-// OJO: pese al nombre del archivo, scratch-logo.svg es el wordmark "Coders Academy | Editor", no el de Scratch.
-import scratchLogo from './scratch-logo.svg';
+// Logo de Coders Academy (coders-logo.svg: marca </> + nombre); antes se llamaba scratch-logo.svg.
+import scratchLogo from './coders-logo.svg';
 
 import sharedMessages from '../../lib/shared-messages';
 

@@ -110,7 +110,7 @@ const sessionInfoStyle = {
 };
 
 // Sesión 34 — nombre del alumno/docente/admin al mismo tamaño y grosor que el wordmark "Coders
-// Academy | Editor" del logo (menu-bar/scratch-logo.svg: font-size 17, font-weight 700 — 17px con
+// Academy | Editor" del logo (menu-bar/coders-logo.svg: font-size 17, font-weight 700 — 17px con
 // raíz de 16px por default, sin ningún override en este repo, ≈ 1.0625rem).
 const sessionNameStyle = {
     fontSize: '1.0625rem',

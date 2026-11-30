@@ -85,7 +85,7 @@
    fijo — se volverían ilegibles sobre un fondo oscuro sin re-exportar esos archivos, que no hace
    falta si el botón en sí queda igual en los dos modos. */
 :global([data-theme="dark"]) .stage-header-wrapper-overlay {
-    background-color: #1f1f1f;
+    background-color: #1A1A2E;
 }
 
 /* 21/11/2026 — vista pública /jugar/:id (isPlayerOnly): bandera verde y stop de 3rem (48px, el

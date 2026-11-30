@@ -15,7 +15,7 @@
 :global([data-theme="dark"]) .trim-button,
 :global([data-theme="dark"]) .effect-button,
 :global([data-theme="dark"]) .tool-button {
-    color: #e5e5e5;
+    color: #E8EDFF;
 }
 
 .row {

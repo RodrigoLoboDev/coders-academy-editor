@@ -102,7 +102,9 @@
     box-sizing: border-box;
     height: calc(44px + env(safe-area-inset-top, 0px));
     padding: env(safe-area-inset-top, 0px) 16px 0;
-    background: #000000;
+    /* 29/11/2026 — mismo azul marino y línea amarilla que la barra del editor (menu-bar.css). */
+    background: #16213E;
+    border-bottom: 2px solid #F5B800;
 }
 
 .playerWrapper[data-player-layout="desktop"] .header {
@@ -113,16 +115,17 @@
 .playerWrapper[data-player-layout="side"] .header {
     height: auto;
     padding: 16px 16px 8px;
+    border-bottom: 0;
 }
 
 .brandLogo {
-    height: 17px;
+    height: 20px;
     max-width: 100%;
     flex-shrink: 0;
 }
 
 .playerWrapper[data-player-layout="desktop"] .brandLogo {
-    height: 22px;
+    height: 24px;
 }
 
 /* tarjeta con título, alumno y compartir */
@@ -142,13 +145,13 @@
     align-items: center;
     gap: 16px;
     padding: 0 16px 0 0;
-    background: #000000;
+    background: #0F1629;
     border-top: 0;
 }
 
 .playerWrapper[data-player-layout="side"] .info {
     padding: 0 16px 16px;
-    background: #000000;
+    background: #0F1629;
     border-top: 0;
     overflow-y: auto;
 }

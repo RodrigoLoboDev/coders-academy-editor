@@ -176,6 +176,6 @@ $sides: 20rem;
    puede tocar acá sin volverlo ilegible (texto claro sobre fondo claro). Scopeado a
    `.full-screen` a propósito, no a `.modal-content` en general. */
 :global([data-theme="dark"]) .modal-content.full-screen {
-    background-color: #1f1f1f;
-    color: #e5e5e5;
+    background-color: #1A1A2E;
+    color: #E8EDFF;
 }

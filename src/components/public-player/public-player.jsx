@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
 
-import logoWordmark from '../menu-bar/scratch-logo.svg';
+import logoWordmark from '../menu-bar/coders-logo.svg';
 import {getPlayerLayout} from '../../lib/screen-utils.js';
 import PlayerViewportWatcher from './player-viewport-watcher.jsx';
 import styles from './public-player.css';

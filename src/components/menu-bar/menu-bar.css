@@ -27,21 +27,14 @@
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-size: $menu-bar-standard-font-size;
     font-weight: bold;
-    /* 14/08/2026 — repaletizado de #161E33 (navy de marca, sesión 34, reemplazaba al violeta por
-       defecto de Scratch $looks-secondary #855CD6) al tono neutro "mBlock" que ya usa el resto del
-       editor en modo oscuro (gui.css: marco/recesado #000000, panel base #1F1F1F) — para cuando
-       este cambio se hizo, AccessGate/ProjectPicker/TemplatePicker todavía eran navy también; esos
-       tres ya se repaletizaron al tono neutro, esta barra había quedado como la última pieza en el
-       navy viejo. #000000 acá (no #1F1F1F) a propósito: mismo criterio de jerarquía visual que ya
-       usan esas otras pantallas (fondo/marco más oscuro que la superficie de contenido debajo).
-       No se usa la variable de color compartida a propósito: $looks-secondary también define el
-       color de la categoría "Apariencia" en la paleta de bloques, tocarla ahí rompería un color
-       que los chicos ya conocen de Scratch real.
-       Fija siempre (no varía con el toggle data-theme, mismo criterio que AccessGate) — el toggle
-       de modo oscuro (ver dark-mode-toggle.jsx) sigue controlando los colores de los bloques, algo
-       aparte de esta barra. */
-    background-color: #000000;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    /* 29/11/2026 — azul marino de la marca (`--brand-navy`, ver /DESIGN.md del monorepo) con una línea
+       amarilla de la marca (`--brand-yellow`) abajo. Historia: era navy (#161E33, sesión 34), el
+       14/08/2026 pasó al negro neutro "mBlock" y hoy vuelve a la marca. Fija siempre (no varía con el
+       toggle data-theme): el toggle de modo oscuro solo controla los paneles y los colores de los
+       bloques. No se usa la variable $looks-secondary a propósito: también define el color de la
+       categoría "Apariencia" en la paleta de bloques. */
+    background-color: #16213E;
+    border-bottom: 2px solid #F5B800;
     color: $ui-white;
 }
 
@@ -57,7 +50,9 @@
     opacity: 0;
 }
 .scratch-logo {
-    height:  1.6rem;
+    /* 29/11/2026 — 1.6rem → 1.75rem: el logo nuevo (coders-logo.svg) es más alto que ancho respecto del
+       anterior y a 1.6rem el texto quedaba más chico. */
+    height:  1.75rem;
     vertical-align: middle;
 }
 

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 28">
+  <!-- Logo de Coders Academy (29/11/2026): marca </> (ícono code-xml de Lucide, ISC) en un cuadrado
+       amarillo de la marca más el nombre. Colores: amarillo #F5B800, azul marino #16213E, blanco y
+       #B8B8D1; pensado para la barra azul marino (fondo oscuro). OJO: dentro de un comentario XML
+       no puede haber dos guiones seguidos, o el navegador no dibuja la imagen.
+       El texto usa la tipografía del sistema (como el logo anterior); si se quiere fijo, convertirlo a trazos. -->
+  <rect width="28" height="28" rx="7" fill="#F5B800"/>
+  <g transform="translate(5.2 5.2) scale(0.7)" fill="none" stroke="#16213E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m18 16 4-4-4-4"/>
+    <path d="m6 8-4 4 4 4"/>
+    <path d="m14.5 4-5 16"/>
+  </g>
+  <text x="37" y="19.5" font-family="Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="17" fill="#fff">Coders Academy<tspan font-weight="500" fill="#B8B8D1" dx="6">Editor</tspan></text>
+</svg>
