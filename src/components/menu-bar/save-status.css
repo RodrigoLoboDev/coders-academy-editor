@@ -1,4 +1,43 @@
+/* 29/11/2026 — botón "Guardar ahora": amarillo de la marca (--brand-yellow #F5B800) con texto azul marino
+   (--brand-navy #16213E, 9,5:1). Va sobre la barra azul marino; es lo único amarillo y por eso se ve de
+   lejos. Solo aparece cuando el proyecto tiene cambios sin guardar (ver save-status.jsx). */
 .save-now {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.3rem 0.8rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: #F5B800;
+    color: #16213E;
     font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.2;
     cursor: pointer;
+}
+
+.save-now:hover {
+    background: #FFC61A;
+}
+
+.save-now:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+.save-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Estado fijo cuando no hay cambios: discreto a propósito (--text-on-dark-secondary #B8B8D1, 8,2:1 sobre
+   el azul marino), para que el botón amarillo sea lo único que llama la atención. */
+.saved {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #B8B8D1;
+    white-space: nowrap;
 }

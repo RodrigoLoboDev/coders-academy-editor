@@ -10,7 +10,8 @@ import {AlertTypes} from '../../../src/lib/alerts/index.jsx';
 jest.mock('../../../src/reducers/project-state', () => ({
     manualUpdateProject: jest.fn(() => ({type: 'stubbed'})),
     createProject: jest.fn(() => ({type: 'stubbed'})),
-    getIsShowingWithoutId: jest.fn(() => false)
+    getIsShowingWithoutId: jest.fn(() => false),
+    getIsShowingWithId: jest.fn(() => true)
 }));
 
 describe('SaveStatus container', () => {
@@ -56,11 +57,11 @@ describe('SaveStatus container', () => {
         expect(wrapper.contains('Save Now')).toBe(true);
 
         // Clicking save now should dispatch the manualUpdateProject action (stubbed above)
-        wrapper.find('[children="Save Now"]').simulate('click');
+        wrapper.find('button').simulate('click');
         expect(store.getActions()[0].type).toEqual('stubbed');
     });
 
-    test('neither is shown if there are no project changes or inline messages', () => {
+    test('only the saved status is shown if there are no project changes or inline messages', () => {
         const store = mockStore({
             scratchGui: {
                 projectState: {loadingState: 'SHOWING_WITH_ID'},
@@ -77,5 +78,7 @@ describe('SaveStatus container', () => {
         );
         expect(wrapper.find(InlineMessages).exists()).not.toBe(true);
         expect(wrapper.contains('Save Now')).not.toBe(true);
+        // Sin cambios en un proyecto ya guardado queda fijo el estado "Guardado" (29/11/2026).
+        expect(wrapper.text()).toContain('Guardado');
     });
 });
