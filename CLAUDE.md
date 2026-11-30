@@ -97,6 +97,12 @@ existen. Lo que sí es estable, y hay que respetar siempre:
 - CORS: la API privada tiene que tener el origin de esta app en su whitelist (env var del lado de
   la API, ver el doc privado si hace falta el nombre exacto).
 
+## Dónde está el plan de trabajo
+
+`DESIGN.md` = medidas, escala, estilo y lo ya hecho del editor. **`docs/ROADMAP.md` = decisiones tomadas que
+faltan implementar, orden de trabajo, qué falta medir en equipos reales y cómo probar en local.** Leer ambos
+antes de empezar una tarea de interfaz.
+
 ## Convenciones técnicas del fork
 
 - React 16 (`react@16.14.0`, `react-dom@16.14.0`) — versión que pide `scratch-gui`, aislada de

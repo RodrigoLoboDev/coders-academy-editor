@@ -4,10 +4,10 @@ Fuente de verdad de **medidas, escala y estilo** del editor (fork de `scratch-gu
 agregar o agrandar cualquier componente. Complementa a `CLAUDE.md` (arquitectura) y a
 `docs/ui-scale-guidelines.md` (análisis comparativo contra Scratch, Educabot y mBlock, 14/08/2026).
 
-> **Estado (28/11/2026):** auditoría visual hecha sobre producción con Chrome. **[MEDIDO]** = hecho
-> observado; **[DECIDIDO]** = aprobado por Rodrigo; **[PROPUESTO]** = espera su OK.
-> Paso 1 (layout del editor) **escrito en el repo, sin commitear ni desplegar**: hasta que Vercel lo
-> publique, producción sigue con el comportamiento descrito en la sección 2.
+> **Estado (29/11/2026):** todo lo de las secciones 3b a 3e está **en producción**. **[MEDIDO]** = hecho
+> observado; **[DECIDIDO]** = aprobado por Rodrigo; **[PROPUESTO]** = espera su OK. Las decisiones que
+> todavía no se implementaron (plantillas con bloques habilitados, fondo gris, retos) y el orden de trabajo
+> están en **`docs/ROADMAP.md`**: empezar por ahí.
 
 ## 0. Alcance de dispositivos [DECIDIDO]
 

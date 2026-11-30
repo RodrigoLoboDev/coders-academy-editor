@@ -1,0 +1,105 @@
+# Hoja de ruta del editor — decisiones y pendientes (cierre del 29/11/2026)
+
+Este documento es el punto de arranque de la próxima sesión. Lo ya hecho está en `DESIGN.md` (secciones 3b a 3e);
+acá van **lo decidido que todavía no se hizo**, el orden de trabajo y lo que falta medir. Quien decide es Rodrigo.
+
+## 1. Estado al cierre (todo en producción, `main` = `3ce2f6d`)
+
+Hecho el 28 y 29/11/2026: layout para netbook (min-height 420, categorías compactas, scroll en Disfraces/Sonidos),
+panel de Objetos compacto, pantalla de carga, íconos y logo propios, modos viejos de Scratch y Caturday eliminados,
+reproductor liviano de `/jugar/:id` (`jugar.js`, 3,2 MB vs 5,1), solo inglés y español de España (`es`) en el
+build, `cat-blocks` fuera, 47 de 47 tests, panel de bloques plegable (clic en la categoría elegida), identidad de
+marca (barra azul marino con línea amarilla, logo `</>`, pestañas con íconos Lucide, modo oscuro en tonos de la
+marca), botón amarillo "Guardar ahora" y estado "✓ Guardado", chevroncito del pliegue. Detalle de cada cosa en `DESIGN.md`.
+
+## 2. Decisiones tomadas (no volver a discutirlas sin motivo)
+
+- **El layout de Scratch no se cambia** (lo conocen chicos y docentes); se cambia la piel. No se tocan los colores
+  de las categorías de bloques, la forma de los bloques, la proporción 4:3 del escenario ni el gato por defecto.
+- **Idiomas:** solo `en` y `es` (España). `es-419` quedó afuera a pedido de Rodrigo.
+- **Autoguardado periódico desactivado a propósito** (desde 07/08/2026): se guarda con "Guardar ahora" o `Cmd/Ctrl+S`.
+- **Fondo del escenario para proyectos NUEVOS: gris muy claro** (≈ `#ECEEF2`), **igual en modo claro y oscuro**.
+  - Solo afecta a proyectos nuevos; los existentes no cambian. **No** se ata el lienzo al tema (el fondo es parte del
+    proyecto y bloques como "tocando el color…" dependen de él).
+  - El **marco alrededor del escenario NO se vuelve gris** (con lienzo gris y marco gris el borde se pierde): queda
+    como está, con los colores de la marca según el tema.
+  - Dónde: el fondo por defecto sale de `src/lib/default-project/cd21514d0531fdffb22204e0ec5ed84a.svg`.
+    **Ojo:** el nombre del archivo es su md5; al cambiar el contenido hay que recalcular el md5 y actualizar las
+    referencias (`index.js`, `project-data.js`).
+- **Modo libre y modo plantilla:**
+  - **Proyecto libre** (el alumno empieza sin plantilla): todos los bloques, como hoy.
+  - **Plantilla del docente/admin:** solo se ven los bloques que ella eligió. Los bloques que la plantilla ya trae
+    armados se ven siempre, estén o no habilitados.
+  - **Decisión 1:** la configuración de bloques de la plantilla se **lee en vivo** al abrir el proyecto (no se copia
+    al clon): si la docente habilita un bloque que faltaba, los alumnos lo ven al reabrir. *(Confirmar al planificar
+    que el proyecto del alumno guarda de qué plantilla viene.)*
+  - **Decisión 2:** el alumno **no** puede mostrar todos los bloques, salvo que la docente lo active.
+  - **Decisión 3:** las **extensiones** también se limitan; se muestran solo si la docente las habilita (lápiz, video,
+    Makey Makey, etc.). Si resultara muy complejo, queda el botón de extensiones siempre visible (no cambia el resto).
+  - **Cómo se eligen:** dentro del editor, en modo docente/admin, con la paleta completa y una casilla en cada
+    categoría y bloque, más atajos ("solo Movimiento y Eventos"). Lo que ella ve es lo que verá el alumno.
+- **Plantilla con reto** (ideas 1, 2 y 7 son un solo sistema): bloques disponibles + pasos del reto + bloques
+  esperados. Los pasos se marcan solos cuando el alumno usa los bloques esperados (conectados a un sombrero), y al
+  cumplirlos y apretar la bandera verde hay una **celebración**. **Límite aceptado:** verifica *qué bloques usó*, no
+  que el resultado sea correcto; alcanza para los primeros niveles. Validar resultados (posición, un valor) es una
+  etapa posterior. El panel de pasos se vincula a las Misiones de la plataforma (ya existe un componente
+  `task-banner` en el editor).
+
+## 3. Orden de trabajo propuesto (una tarea por vez; Rodrigo aprueba cada una antes de subir)
+
+**A. Rápidas, solo editor, sin API**
+1. **Fondo gris claro** en proyectos nuevos (ver arriba).
+2. **Tamaño de bloques a elección** (chico / normal / grande), guardado por equipo. Hoy `BLOCKS_DEFAULT_SCALE = 0.76`
+   en `src/lib/layout-constants.js`; sirve para netbooks y proyector.
+3. **Borrador local:** copia del proyecto en la propia netbook (probablemente IndexedDB, por el peso de los assets) y
+   aviso "Recuperar el último borrador" al volver a entrar si hubo cambios sin guardar. No reactiva el autoguardado
+   al servidor.
+4. **Modo proyector** para la docente: pantalla completa, bloques grandes, sin barras.
+
+**B. Plantillas con bloques habilitados** (toca la API de la plataforma, repo `coders-academy-platform`)
+5. Plan primero (`/feature` en la plataforma): modelo de datos de la plantilla (probable campo JSON en la plantilla;
+   es una columna nueva en una tabla existente, así que la RLS ya aplica), endpoints, y cómo lee el editor la
+   configuración en vivo. Después implementar **API primero, editor después**.
+6. En el editor: filtrar el XML de la paleta (`src/lib/make-toolbox-xml.js`) por tipo de bloque, ocultar categorías
+   vacías y las extensiones no habilitadas, y la interfaz de casillas para la docente.
+7. Panel de reto con pasos y bloques esperados + celebración.
+
+**C. Después:** ayuda por bloque en castellano (una frase al pasar el mouse), QR en "Compartir" de `/jugar/:id`,
+nombres de archivo con hash en el build (cada deploy obliga hoy a las netbooks a bajar todo de nuevo).
+
+## 4. Falta medir (Rodrigo, con equipos reales)
+
+- **Netbook de un alumno:** modelo, sistema, resolución real y escala de Windows, tiempo de primera carga, si todo
+  entra sin scroll, qué se siente apretado (Objetos, bloques, letras), arrastrar bloques con su mouse/trackpad.
+- **Celular con datos móviles** (wifi apagado, pestaña de incógnito): segundos hasta ver y poder jugar
+  `https://crear.codersacademy.com.ar/jugar/cmwzn24gk000c01qjnibp2fof`, primera y segunda vez. Criterio: ≤ 8 s no se
+  hace nada; 8–15 s se anota; > 15 s se evalúa más recorte. El 29/11 una descarga desde la Mac fue muy lenta
+  (≈ 75 KB/s) por un problema de red momentáneo, no del código.
+- Seguimos sin ver en un equipo real: el botón "Guardar ahora"/"Guardado" con una plantilla ya guardada, y `›` con el
+  panel plegado en el editor completo (solo probado en la página local de bloques).
+
+## 5. Cómo trabajar y probar en local
+
+- `npm ci` (ya hay `node_modules` en la Mac de Rodrigo). Build: `API_URL=https://coders-academy-api.onrender.com/api/v1 CI=1 npm run build`
+  (~17 s). Sin `API_URL`, el build apunta a `localhost:3001`.
+- Servidor de desarrollo: `API_URL=... CI=1 npm start` → `http://localhost:8601`. **Cuidado:** usa la API de producción
+  con datos reales; crear una plantilla y arrastrar un bloque puede guardar un proyecto de prueba. Si queda uno, borrarlo
+  desde "Mis plantillas".
+- Páginas de prueba **sin login ni datos** (solo en `npm start`): `/blocks-only.html` (solo la paleta y el área de
+  código) y `/player.html` ("See inside" abre el editor completo; no pasa el logo, así que se ve una imagen rota; y
+  no quitan la pantalla de carga: `document.getElementById('boot-splash').remove()`).
+- Tests: `npx jest test/unit` (47 de 47). Lint: quedan errores previos en `render-gui.jsx` y `public-player.jsx` que no
+  son de lo nuevo; lo que se toque debe pasar `npx eslint`.
+- Un servidor viejo en el puerto 8601 hace que uno nuevo falle con `EADDRINUSE` y se sigan viendo cambios viejos:
+  `lsof -ti :8601 | xargs kill`.
+
+## 6. Trampas ya encontradas (no repetir)
+
+- **Un comentario XML con dos guiones seguidos (`--`) rompe el SVG entero** (la imagen no se dibuja). No escribir
+  `--brand-yellow` dentro de un comentario de un `.svg`.
+- Al arrastrar un bloque en el editor real de producción se guardó un proyecto de prueba en la cuenta de Rodrigo. No
+  interactuar con datos de producción sin avisar.
+- Los íconos que se cargan como `<img>` no heredan `currentColor`: llevan el color fijo en el SVG.
+- No quitar `visibility: hidden` del flyout plegado por `hide()`: `hide()` borra sus bloques.
+- Los tests de Jest viejos de este fork asumían el flujo de guardado/carga original de Scratch; si algo vuelve a
+  fallar, revisar primero que el test refleje las decisiones de arriba (autoguardado desactivado, `fetch` a la API).
