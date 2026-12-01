@@ -300,6 +300,24 @@ devuelve desde el paso 1; el paso 3, abajo, es la interfaz de la docente).
   exacto, `armedBlocks` recalculado al guardar, reset a `null`, vista previa; y con un alumno real, que ve los
   sprites, el fondo y solo los bloques elegidos.
 
+### "Mostrar todos los bloques" del alumno [HECHO 01/12/2026, sin desplegar]
+
+- **Qué es:** ícono de ojo en la barra (`menu-bar/show-all-blocks-toggle.jsx`), entre el tamaño de bloques y el modo
+  proyector. Aparece solo si la docente activó `allowShowAll` en el config de la plantilla; sin ese permiso no se
+  dibuja nada. Al activarlo queda resaltado con el ojo tachado y la paleta muestra todo; tocarlo de nuevo vuelve a
+  los bloques de la tarea. También aparece en la vista previa de la docente (misma prop `blockConfig`).
+- **Estado:** reducer `blockShowAll` (`reducers/block-config.js`), de la sesión: no se guarda y vuelve a `false`
+  cada vez que cambia el config (otro proyecto, otra plantilla, salir de la vista previa). Cambiar el tema recarga
+  la página (comportamiento previo), así que también lo reinicia.
+- **Filtro:** `getEffectiveBlockConfig(config, showAll)` en `lib/filter-toolbox-xml.js`: devuelve `null` solo si el
+  alumno lo eligió **y** el config tiene `allowShowAll: true`; sin permiso, el config rige aunque `showAll` llegue en
+  `true`. `Blocks` usa ese resultado y rearma la paleta al cambiar.
+- **Por qué en la barra:** una primera versión era un chip flotante abajo del panel de bloques; se descartó porque
+  tapaba parte de la paleta. Un ícono en la barra no suma alto ni tapa nada (ni en la netbook), y ahí ya viven las
+  otras herramientas.
+- **Probado el 01/12/2026** con la API de producción (vista previa de la docente) y confirmado por Rodrigo con el
+  ícono final.
+
 ## 4. Presupuesto de alto [PROPUESTO]
 
 Para que entre en 440 px útiles sin scroll de página, el alto se reparte así (de arriba a abajo):

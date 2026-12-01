@@ -77,9 +77,9 @@ docente cuando exista forma de distinguirla.
    - **Paso 1 (API) HECHO y en producción. Paso 3 del editor HECHO el 01/12/2026** (ventana "Bloques habilitados",
      vista "como alumno" y `armedBlocks` al guardar; detalle en `DESIGN.md` 3e). Probado de punta a punta con una
      plantilla real y un alumno real.
-6. En el editor: el filtro de la paleta y la interfaz de casillas ya están hechos (pasos 2 y 3). **Falta el paso 4:**
-   las extensiones no habilitadas (`extensions`, hoy siempre `[]`) y el chip "Mostrar todos los bloques" del alumno
-   para `allowShowAll` (hoy el interruptor se guarda pero el alumno todavía no tiene el botón).
+6. En el editor: el filtro de la paleta, la interfaz de casillas y el ícono "Mostrar todos los bloques" del alumno
+   (`allowShowAll`, 01/12/2026) ya están hechos. **Falta el paso 4:** las extensiones no habilitadas (`extensions`,
+   hoy siempre `[]`).
 7. Panel de reto con pasos y bloques esperados + celebración.
 
 **B2. Mejoras anotadas tras probar el paso 3 (01/12/2026, a pedido de Rodrigo; cada una con su `/feature`):**
