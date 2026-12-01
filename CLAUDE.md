@@ -95,7 +95,8 @@ existen. Lo que sí es estable, y hay que respetar siempre:
   sigue siendo público, sin auth. La docente/admin inicia sesión con usuario y contraseña
   (`access-gate.jsx`) y usa `/admin/scratch-templates/...` con su token.
 - Bloques habilitados por plantilla: `ScratchTemplate.blockConfig`, JSON
-  `{version: 1, blocks, extensions, armedBlocks, allowShowAll}` (`null` = todos los bloques). La API lo
+  `{version: 1, blocks, extensions, armedBlocks, allowShowAll}` (`null` = todos los bloques; `extensions` son los
+  ids de extensiones que la docente habilita: lápiz, video, etc., y las que la plantilla ya usa se ven siempre). La API lo
   valida estricto (campos desconocidos, otra versión, textos vacíos o de más de 100 caracteres, listas de
   hasta 2000). La docente lo guarda con `PATCH /admin/scratch-templates/:id`; el alumno lo recibe en vivo en
   `GET /scratch-projects/:studentId/:projectId` (`null` si la plantilla se desactivó o borró). Es una

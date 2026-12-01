@@ -261,8 +261,8 @@ devuelve desde el paso 1; el paso 3, abajo, es la interfaz de la docente).
 
 - **`lib/filter-toolbox-xml.js`:** filtra el XML de `make-toolbox-xml.js` (que no se modificó) por `blockConfig`
   `{version, blocks, extensions, armedBlocks, allowShowAll}`. Lista de permitidos (`blocks` + `armedBlocks`); quita
-  separadores sueltos y categorías sin bloques. Sin config, o con un config sin ningún bloque, devuelve el XML
-  idéntico. Ante un XML ilegible devuelve el original: nunca deja al alumno sin paleta.
+  separadores sueltos y categorías sin bloques. Sin config, o con un config sin ningún bloque ni extensión,
+  devuelve el XML idéntico. Ante un XML ilegible devuelve el original: nunca deja al alumno sin paleta.
 - **Variables y Mis bloques** son categorías dinámicas (`custom=`): no hay bloques que filtrar, así que se
   muestran solo si su id (`variables`, `myBlocks`) está dentro de `blocks`.
 - **Extensiones:** todavía no se filtran (paso 4); las categorías que no son de las 9 propias no se tocan.
@@ -293,7 +293,7 @@ devuelve desde el paso 1; el paso 3, abajo, es la interfaz de la docente).
   (fire-and-forget: un fallo muestra un aviso en la barra y nunca hace fallar el guardado del proyecto).
   `Volver a todos los bloques` manda `blockConfig: null`.
 - **Vista "como alumno":** reusa la prop `blockConfig` del paso 2 con el borrador; chip amarillo "Vista de alumno ·
-  Salir" en la barra. `extensions` va siempre `[]` (paso 4).
+  Salir" en la barra. Las extensiones se agregaron en el paso 4 (más abajo).
 - **Reglas:** `Aplicar` se rechaza solo si no queda ningún bloque disponible (ni armados); la validación del cliente
   repite los límites de la API (100 caracteres, 2000 elementos, versión 1) y la API decide.
 - **Probado el 01/12/2026** con la API de producción y una plantilla de prueba (ya borrada): PATCH 200, contrato
@@ -351,6 +351,26 @@ devuelve desde el paso 1; el paso 3, abajo, es la interfaz de la docente).
   y el botón.
 - **Probado el 01/12/2026** con un alumno real (apertura automática, Esc, botón, clic afuera, proyecto en blanco).
   Sin medir en netbook real ni a 1024 de ancho.
+
+### Extensiones habilitadas por plantilla, paso 4 [HECHO 01/12/2026, sin desplegar]
+
+- **Regla:** una extensión está habilitada si la docente la tildó (`blockConfig.extensions`) **o** si la plantilla ya
+  trae armados bloques suyos (un opcode armado que empieza con `<id>_`, ej. `pen_clear`): lo que la plantilla usa
+  se ve siempre. Solo rige con un config que restringe (`isRestrictive` ahora cuenta también extensiones, así que un
+  config con solo extensiones y sin bloques es válido). `lib/filter-toolbox-xml.js`: `isExtensionEnabled`,
+  `getEnabledExtensionIds`.
+- **Tres lugares donde se aplica:** (1) la paleta oculta las categorías de extensión no habilitadas (aunque estén
+  cargadas en el proyecto); (2) la biblioteca de extensiones (`containers/extension-library.jsx`) lista solo las
+  habilitadas; (3) el botón "Añadir extensión" se oculta con `display: none` si no hay ninguna habilitada
+  (`canAddExtensions`, `containers/gui.jsx`). El ojo "Mostrar todos los bloques" las libera a las tres (config
+  efectivo `null`).
+- **Ventana de la docente:** sección "Extensiones" al final de la lista, una casilla por cada una de las 11 de la
+  biblioteca, con ícono y nombre; las de Bluetooth (micro:bit, EV3, BOOST, WeDo 2.0, Go Direct) llevan la etiqueta
+  "necesita dispositivo". "Todos" las marca todas; "Ninguno" y "Solo Movimiento y Eventos", ninguna.
+- **Límite:** ocultar una extensión no la descarga del VM; es una restricción de interfaz, no de seguridad.
+- **Probado el 01/12/2026** con la API de producción y una plantilla de prueba (borrada): PATCH con `extensions:
+  ["pen"]`, biblioteca con solo Lápiz, botón oculto sin extensiones, categoría armada visible sin tildar, y ojo
+  liberando las 11. Sin probar con un alumno asignado ni con hardware.
 
 ## 4. Presupuesto de alto [PROPUESTO]
 
