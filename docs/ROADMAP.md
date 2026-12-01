@@ -41,7 +41,11 @@ a elección (chico/normal/grande), borrador local con aviso "Recuperar borrador"
     Makey Makey, etc.). Si resultara muy complejo, queda el botón de extensiones siempre visible (no cambia el resto).
   - **Cómo se eligen:** dentro del editor, en modo docente/admin, con la paleta completa y una casilla en cada
     categoría y bloque, más atajos ("solo Movimiento y Eventos"). Lo que ella ve es lo que verá el alumno.
-- **Plantilla con reto** (ideas 1, 2 y 7 son un solo sistema): bloques disponibles + pasos del reto + bloques
+- **Plantilla con reto — POSPUESTA (decisión de Rodrigo, 01/12/2026):** se deja como mejora futura. Rodrigo la ve
+  útil para trabajo autónomo sin asistencia, y en la academia siempre hay una docente (presencial u online) que mira
+  el código y dice si está bien. Se retoma cuando se use más el editor en un curso y se vea que hace falta de verdad
+  (o que con que la docente vea lo construido alcanza). Lo que sigue es el diseño original, sin tocar.
+  (ideas 1, 2 y 7 son un solo sistema): bloques disponibles + pasos del reto + bloques
   esperados. Los pasos se marcan solos cuando el alumno usa los bloques esperados (conectados a un sombrero), y al
   cumplirlos y apretar la bandera verde hay una **celebración**. **Límite aceptado:** verifica *qué bloques usó*, no
   que el resultado sea correcto; alcanza para los primeros niveles. Validar resultados (posición, un valor) es una
@@ -81,7 +85,8 @@ docente cuando exista forma de distinguirla.
    ícono "Mostrar todos los bloques" del alumno y las extensiones habilitadas por plantilla (paso 4: casillas en la
    ventana de la docente, biblioteca y botón "Añadir extensión" filtrados). Probado con la API de producción;
    pendiente la prueba con un alumno asignado y, para las extensiones de dispositivo, con hardware real.
-7. Panel de reto con pasos y bloques esperados + celebración.
+7. ~~Panel de reto con pasos y bloques esperados + celebración.~~ **Pospuesto** (ver sección 2): mejora futura si
+   el uso en cursos lo pide.
 
 **B2. Mejoras anotadas tras probar el paso 3 (01/12/2026, a pedido de Rodrigo; cada una con su `/feature`):**
 - ~~**Acceso rápido a "Tareas asignadas"**~~ **HECHO el 01/12/2026** (botón "🎯 Tareas" en la barra, detalle en
