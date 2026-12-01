@@ -318,6 +318,22 @@ devuelve desde el paso 1; el paso 3, abajo, es la interfaz de la docente).
 - **Probado el 01/12/2026** con la API de producción (vista previa de la docente) y confirmado por Rodrigo con el
   ícono final.
 
+### Acceso rápido a "Tareas asignadas" [HECHO 01/12/2026, sin desplegar]
+
+- **Qué es:** botón "🎯 Tareas" en la barra del alumno, a la izquierda del nombre (`StudentEditorRoute`,
+  `studentRightContent`). Abre el mismo picker de "Mis Proyectos", ya en la pestaña "Tareas asignadas" (prop
+  `initialTab` de `ProjectPicker`). Desde Ajustes → Mis Proyectos sigue abriendo en "Mis Proyectos".
+- **Cuándo se ve:** solo si el alumno tiene alguna tarea asignada; sin tareas no se dibuja nada.
+- **Qué cuenta el número:** las tareas **sin empezar** (`lib/assigned-tasks.js`, `countPendingTasks`): asignadas
+  que todavía no tienen un proyecto del alumno con ese `sourceTemplateId`. Es el mismo número en el botón y en la
+  pestaña del picker (antes la pestaña mostraba el total). No hay estado "terminada"; las ya empezadas las marca la
+  tarjeta con "En progreso". Sin número cuando es 0, o si alguna de las dos listas no cargó.
+- **Datos:** el editor pide `GET /scratch-templates/assigned/:studentId` y `GET /scratch-projects/:studentId` (los
+  mismos endpoints y el mismo token del alumno que ya usa el picker; la API no cambió) al abrir y las vuelve a
+  pedir al cerrar el picker y al cambiar de proyecto, porque empezar una tarea cambia el número.
+- **Probado el 01/12/2026** con un alumno real (botón, apertura en la pestaña, regresión de Mis Proyectos) y con
+  dos tareas simuladas solo en el navegador para ver el distintivo. Sin medir en netbook.
+
 ## 4. Presupuesto de alto [PROPUESTO]
 
 Para que entre en 440 px útiles sin scroll de página, el alto se reparte así (de arriba a abajo):

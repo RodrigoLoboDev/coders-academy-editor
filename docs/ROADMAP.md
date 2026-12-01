@@ -83,10 +83,9 @@ docente cuando exista forma de distinguirla.
 7. Panel de reto con pasos y bloques esperados + celebración.
 
 **B2. Mejoras anotadas tras probar el paso 3 (01/12/2026, a pedido de Rodrigo; cada una con su `/feature`):**
-- **Acceso rápido a "Tareas asignadas"** (hoy solo en Ajustes → Mis proyectos → pestaña): botón visible afuera del
-  menú. Evaluar el nombre ("Tareas asignadas" u otro). El número del distintivo es `tasks.length` de
-  `GET /scratch-templates/assigned/:studentId` (`project-picker.jsx`): **todas** las tareas asignadas, también las ya
-  empezadas; no cuenta solo las pendientes. Decidir si debería contar solo las sin terminar.
+- ~~**Acceso rápido a "Tareas asignadas"**~~ **HECHO el 01/12/2026** (botón "🎯 Tareas" en la barra, detalle en
+  `DESIGN.md` 3e). Pendiente menor: no existe un estado "terminada"; el número cuenta las tareas **sin empezar**.
+  Si se quiere contar las sin terminar, hace falta que la API guarde ese estado.
 - **Franja de la tarea (`task-banner`):** la fila con nombre, relato y "Ver más" le quita alto al editor del alumno.
   Evaluar achicarla, plegarla por defecto o moverla a un panel; tener en cuenta la netbook (1366x590).
 - **Uso de relato y misión:** Rodrigo duda si conviene que el alumno los lea en el editor o que la docente los
