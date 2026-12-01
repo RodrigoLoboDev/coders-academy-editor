@@ -25,6 +25,7 @@ import {
     openExtensionLibrary,
     closeDebugModal
 } from '../reducers/modals';
+import {setBlockConfig} from '../reducers/block-config';
 
 import FontLoaderHOC from '../lib/font-loader-hoc.jsx';
 import LocalizationHOC from '../lib/localization-hoc.jsx';
@@ -61,8 +62,12 @@ class GUI extends React.Component {
         this.props.onStorageInit(storage);
         this.props.onVmInit(this.props.vm);
         setProjectIdMetadata(this.props.projectId);
+        this.props.onSetBlockConfig(this.props.blockConfig);
     }
     componentDidUpdate (prevProps) {
+        if (this.props.blockConfig !== prevProps.blockConfig) {
+            this.props.onSetBlockConfig(this.props.blockConfig);
+        }
         if (this.props.projectId !== prevProps.projectId) {
             if (this.props.projectId !== null) {
                 this.props.onUpdateProjectId(this.props.projectId);
@@ -86,12 +91,14 @@ class GUI extends React.Component {
         const {
             /* eslint-disable no-unused-vars */
             assetHost,
+            blockConfig,
             cloudHost,
             error,
             isError,
             isScratchDesktop,
             isShowingProject,
             onProjectLoaded,
+            onSetBlockConfig,
             onStorageInit,
             onUpdateProjectId,
             onVmInit,
@@ -117,6 +124,7 @@ class GUI extends React.Component {
 
 GUI.propTypes = {
     assetHost: PropTypes.string,
+    blockConfig: PropTypes.object,
     children: PropTypes.node,
     cloudHost: PropTypes.string,
     error: PropTypes.oneOfType([PropTypes.object, PropTypes.string]),
@@ -128,6 +136,7 @@ GUI.propTypes = {
     isShowingProject: PropTypes.bool,
     loadingStateVisible: PropTypes.bool,
     onProjectLoaded: PropTypes.func,
+    onSetBlockConfig: PropTypes.func,
     onSeeCommunity: PropTypes.func,
     onStorageInit: PropTypes.func,
     onUpdateProjectId: PropTypes.func,
@@ -143,6 +152,7 @@ GUI.defaultProps = {
     isScratchDesktop: false,
     onStorageInit: storageInstance => storageInstance.addOfficialScratchWebStores(),
     onProjectLoaded: () => {},
+    onSetBlockConfig: () => {},
     onUpdateProjectId: () => {},
     onVmInit: (/* vm */) => {}
 };
@@ -186,7 +196,8 @@ const mapDispatchToProps = dispatch => ({
     onRequestCloseBackdropLibrary: () => dispatch(closeBackdropLibrary()),
     onRequestCloseCostumeLibrary: () => dispatch(closeCostumeLibrary()),
     onRequestCloseDebugModal: () => dispatch(closeDebugModal()),
-    onRequestCloseTelemetryModal: () => dispatch(closeTelemetryModal())
+    onRequestCloseTelemetryModal: () => dispatch(closeTelemetryModal()),
+    onSetBlockConfig: blockConfig => dispatch(setBlockConfig(blockConfig))
 });
 
 const ConnectedGUI = injectIntl(connect(

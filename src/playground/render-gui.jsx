@@ -291,9 +291,13 @@ const StudentEditorRoute = ({WrappedGui}) => {
     // tarea. Un proyecto libre (sin sourceTemplateId) o el sentinela '0' de "nuevo en blanco" no
     // muestran franja.
     const [taskInfo, setTaskInfo] = useState(null);
+    // Bloques habilitados de la plantilla de origen (null = proyecto libre, todos los bloques). Se lee en vivo
+    // en este mismo fetch: no se copia al proyecto del alumno (ver docs/ROADMAP.md, bloque B).
+    const [blockConfig, setBlockConfig] = useState(null);
     useEffect(() => {
         if (!apiScratchProjectsHost || effectiveProjectId === '0') {
             setTaskInfo(null);
+            setBlockConfig(null);
             return;
         }
         let cancelled = false;
@@ -308,9 +312,13 @@ const StudentEditorRoute = ({WrappedGui}) => {
                         ? {title: project.title, story: project.taskStory, objective: project.taskObjective}
                         : null
                 );
+                setBlockConfig(project && project.sourceTemplateId ? project.blockConfig || null : null);
             })
             .catch(() => {
-                if (!cancelled) setTaskInfo(null);
+                if (!cancelled) {
+                    setTaskInfo(null);
+                    setBlockConfig(null);
+                }
             });
         return () => {
             cancelled = true;
@@ -370,6 +378,7 @@ const StudentEditorRoute = ({WrappedGui}) => {
 
                 return (
                     <WrappedGui
+                        blockConfig={blockConfig}
                         canEditTitle
                         canSave
                         projectHost={apiScratchProjectsHost}
