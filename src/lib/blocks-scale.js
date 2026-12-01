@@ -25,7 +25,25 @@ const getBlocksSize = () => {
     }
 };
 
-const getBlocksScale = () => BLOCK_SCALES[getBlocksSize()];
+// Escala fija que pisa a la elegida mientras dure (modo proyector, ver projector-mode.js). No se guarda.
+let scaleOverride = null;
+
+const getBlocksScale = () => scaleOverride || BLOCK_SCALES[getBlocksSize()];
+
+const announceScale = () => {
+    window.dispatchEvent(new CustomEvent(CHANGE_EVENT, {
+        detail: {size: getBlocksSize(), scale: getBlocksScale()}
+    }));
+};
+
+/**
+ * Fija (o quita, con null) una escala que pisa la elegida por el usuario y la aplica en caliente.
+ * @param {?number} scale escala a usar, o null para volver a la elegida.
+ */
+const setBlocksScaleOverride = scale => {
+    scaleOverride = scale;
+    announceScale();
+};
 
 const setBlocksSize = size => {
     if (!BLOCK_SIZES.includes(size)) return;
@@ -34,7 +52,7 @@ const setBlocksSize = size => {
     } catch (e) {
         // sin localStorage el cambio vale solo para esta sesión
     }
-    window.dispatchEvent(new CustomEvent(CHANGE_EVENT, {detail: {size, scale: BLOCK_SCALES[size]}}));
+    announceScale();
 };
 
-export {BLOCK_SIZES, BLOCK_SCALES, CHANGE_EVENT, getBlocksSize, getBlocksScale, setBlocksSize};
+export {BLOCK_SIZES, BLOCK_SCALES, CHANGE_EVENT, getBlocksSize, getBlocksScale, setBlocksScaleOverride, setBlocksSize};

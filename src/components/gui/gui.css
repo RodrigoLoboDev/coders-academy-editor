@@ -323,6 +323,17 @@ $fade-out-distance: 15px;
     position: relative;
     z-index: $z-index-menu-bar;
 }
+
+/* A4 — modo proyector (lib/projector-mode.js, atributo data-projector en <html>): sin la barra de arriba
+   y con el área de trabajo a todo el alto. La franja de tarea se oculta en task-banner.css. */
+:global(html[data-projector]) .menu-bar-position {
+    display: none;
+}
+
+:global(html[data-projector]) .body-wrapper,
+:global(html[data-projector]) .body-wrapper.with-task-banner {
+    height: 100%;
+}
 /* Alerts */
 
 .alerts-container {

@@ -147,3 +147,8 @@
     font-weight: 700;
     color: #ffb02e;
 }
+
+/* A4 — modo proyector (lib/projector-mode.js): sin franja de tarea. */
+:global(html[data-projector]) .banner {
+    display: none;
+}

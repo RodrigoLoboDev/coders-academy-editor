@@ -1,0 +1,31 @@
+/* A4: botón de salida del modo proyector. Chico y semitransparente en la esquina para no tapar nada
+   de lo que se proyecta; se vuelve opaco al pasar el mouse o enfocar. Colores fijos de la marca. */
+.exit {
+    position: fixed;
+    top: 8px;
+    right: 8px;
+    z-index: 2600;
+    min-height: 36px;
+    padding: 0.3rem 0.9rem;
+    border: 2px solid #F5B800;
+    border-radius: 0.5rem;
+    background: #16213E;
+    color: #FFFFFF;
+    opacity: 0.45;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+}
+
+.exit:hover,
+.exit:focus-visible {
+    opacity: 1;
+}
+
+.exit:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+}
