@@ -1,0 +1,69 @@
+/* A3: aviso "Recuperar el último borrador". Colores fijos de la marca (azul marino + amarillo), iguales
+   en modo claro y oscuro, como la barra. Flota debajo de la barra del editor, centrado. */
+.banner {
+    position: fixed;
+    top: 56px;
+    left: 50%;
+    z-index: 2500;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.9rem;
+    max-width: calc(100vw - 32px);
+    padding: 0.6rem 0.9rem;
+    transform: translateX(-50%);
+    border: 2px solid #F5B800;
+    border-radius: 0.6rem;
+    background: #16213E;
+    color: #FFFFFF;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.3;
+    white-space: normal;
+}
+
+.text {
+    margin: 0;
+}
+
+.actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.button {
+    min-height: 36px;
+    padding: 0.3rem 0.9rem;
+    border: 0;
+    border-radius: 0.5rem;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.button:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+.recover {
+    background: #F5B800;
+    color: #16213E;
+}
+
+.recover:hover {
+    background: #FFC61A;
+}
+
+.discard {
+    background: transparent;
+    color: #B8B8D1;
+    border: 1px solid #B8B8D1;
+}
+
+.discard:hover {
+    color: #FFFFFF;
+    border-color: #FFFFFF;
+}

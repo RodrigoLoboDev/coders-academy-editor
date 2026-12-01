@@ -32,6 +32,7 @@ import SBFileUploaderHOC from '../lib/sb-file-uploader-hoc.jsx';
 import ProjectFetcherHOC from '../lib/project-fetcher-hoc.jsx';
 import TitledHOC from '../lib/titled-hoc.jsx';
 import ProjectSaverHOC from '../lib/project-saver-hoc.jsx';
+import DraftSaverHOC from '../lib/draft-saver-hoc.jsx';
 import QueryParserHOC from '../lib/query-parser-hoc.jsx';
 import storage from '../lib/storage';
 import vmListenerHOC from '../lib/vm-listener-hoc.jsx';
@@ -204,6 +205,7 @@ const WrappedGui = compose(
     ProjectFetcherHOC,
     TitledHOC,
     ProjectSaverHOC,
+    DraftSaverHOC,
     vmListenerHOC,
     vmManagerHOC,
     SBFileUploaderHOC,
