@@ -4,7 +4,7 @@
  *
  * Contrato del config (la API lo valida estricto, ver block-config.utils.ts de la plataforma):
  *   {version: 1, blocks, extensions, armedBlocks, allowShowAll}
- * En el paso 3 `extensions` va siempre vacío (las extensiones son del paso 4).
+ * `extensions` son los ids de las extensiones que la docente habilita (paso 4).
  *
  * Una "selección" es un Set de ids: opcodes de bloques, más el id de Variables / Mis bloques
  * ('variables', 'myBlocks'), que son categorías dinámicas con un solo interruptor.
@@ -59,6 +59,24 @@ const buildCatalog = function (toolboxXMLs) {
  */
 const selectionFromConfig = function (blockConfig) {
     return new Set(blockConfig && Array.isArray(blockConfig.blocks) ? blockConfig.blocks : []);
+};
+
+/**
+ * @param {?object} blockConfig - config de la plantilla (o null si es libre).
+ * @returns {Set.<string>} - las extensiones tildadas al abrir la ventana.
+ */
+const extensionsFromConfig = function (blockConfig) {
+    return new Set(blockConfig && Array.isArray(blockConfig.extensions) ? blockConfig.extensions : []);
+};
+
+/**
+ * @param {string} presetId - uno de PRESETS.
+ * @param {Array.<string>} extensionIds - ids de todas las extensiones de la biblioteca.
+ * @returns {Set.<string>} - las extensiones que quedan tildadas con el atajo: "Todos" las marca todas, el
+ *   resto ninguna.
+ */
+const presetExtensions = function (presetId, extensionIds) {
+    return new Set(presetId === 'all' ? extensionIds : []);
 };
 
 const toggleItem = function (selected, id) {
@@ -120,15 +138,16 @@ const applyPreset = function (catalog, presetId) {
 /**
  * @param {object} options - opciones.
  * @param {Set.<string>} options.selected - selección de la ventana.
+ * @param {Set.<string>} options.extensions - extensiones tildadas.
  * @param {Array.<string>} options.armedBlocks - opcodes del proyecto (ver armed-blocks.js).
  * @param {boolean} options.allowShowAll - si el alumno puede mostrar todos los bloques.
  * @returns {object} - el blockConfig completo, listo para el PATCH.
  */
-const buildBlockConfig = function ({selected, armedBlocks, allowShowAll}) {
+const buildBlockConfig = function ({selected, extensions, armedBlocks, allowShowAll}) {
     return {
         version: 1,
         blocks: Array.from(selected).sort(),
-        extensions: [],
+        extensions: Array.from(extensions || []).sort(),
         armedBlocks: Array.from(armedBlocks || []),
         allowShowAll: Boolean(allowShowAll)
     };
@@ -157,11 +176,11 @@ const validateBlockConfig = function (config) {
 
 /**
  * @param {object} config - blockConfig a mandar.
- * @returns {boolean} - true si no deja ningún bloque disponible: el editor lo ignora y muestra todo
- *   (ver lib/filter-toolbox-xml.js), así que conviene avisar antes de aplicar.
+ * @returns {boolean} - true si no deja ningún bloque ni extensión disponible: el editor lo ignora y
+ *   muestra todo (ver lib/filter-toolbox-xml.js), así que conviene avisar antes de aplicar.
  */
 const isEmptyConfig = function (config) {
-    return config.blocks.length + config.armedBlocks.length === 0;
+    return config.blocks.length + config.armedBlocks.length + config.extensions.length === 0;
 };
 
 export {
@@ -171,7 +190,9 @@ export {
     buildBlockConfig,
     buildCatalog,
     categoryState,
+    extensionsFromConfig,
     isEmptyConfig,
+    presetExtensions,
     selectionFromConfig,
     setCategory,
     toggleItem,

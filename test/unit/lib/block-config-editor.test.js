@@ -4,7 +4,9 @@ import {
     buildBlockConfig,
     buildCatalog,
     categoryState,
+    extensionsFromConfig,
     isEmptyConfig,
+    presetExtensions,
     selectionFromConfig,
     setCategory,
     toggleItem,
@@ -108,6 +110,21 @@ describe('atajos', () => {
     });
 });
 
+describe('extensiones en la selección', () => {
+    test('extensionsFromConfig lee extensions; sin config es vacía', () => {
+        expect(Array.from(extensionsFromConfig({extensions: ['pen', 'music']}))).toEqual(['pen', 'music']);
+        expect(extensionsFromConfig(null).size).toBe(0);
+        expect(extensionsFromConfig({}).size).toBe(0);
+    });
+
+    test('el atajo Todos marca todas las extensiones; Ninguno y el básico, ninguna', () => {
+        const ids = ['music', 'pen', 'ev3'];
+        expect(Array.from(presetExtensions('all', ids))).toEqual(ids);
+        expect(presetExtensions('none', ids).size).toBe(0);
+        expect(presetExtensions('basic', ids).size).toBe(0);
+    });
+});
+
 describe('buildBlockConfig y validateBlockConfig', () => {
     const config = buildBlockConfig({
         selected: new Set(['motion_turnright', 'motion_movesteps']),
@@ -136,6 +153,22 @@ describe('buildBlockConfig y validateBlockConfig', () => {
         expect(validateBlockConfig(Object.assign({}, config, {blocks: new Array(2001).fill('a')}))).not.toBeNull();
         expect(validateBlockConfig(Object.assign({}, config, {allowShowAll: 'si'}))).not.toBeNull();
         expect(validateBlockConfig(null)).not.toBeNull();
+    });
+
+    test('arma las extensiones tildadas, ordenadas', () => {
+        const withExt = buildBlockConfig({
+            selected: new Set(['motion_movesteps']),
+            extensions: new Set(['pen', 'music']),
+            armedBlocks: [],
+            allowShowAll: false
+        });
+        expect(withExt.extensions).toEqual(['music', 'pen']);
+        expect(validateBlockConfig(withExt)).toBeNull();
+    });
+
+    test('un config con solo extensiones no está vacío', () => {
+        const onlyExt = buildBlockConfig({selected: new Set(), extensions: new Set(['pen']), armedBlocks: [], allowShowAll: false});
+        expect(isEmptyConfig(onlyExt)).toBe(false);
     });
 
     test('isEmptyConfig avisa cuando no queda ningún bloque disponible', () => {

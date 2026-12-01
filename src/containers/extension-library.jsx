@@ -2,9 +2,11 @@ import bindAll from 'lodash.bindall';
 import PropTypes from 'prop-types';
 import React from 'react';
 import VM from 'scratch-vm';
+import {connect} from 'react-redux';
 import {defineMessages, injectIntl, intlShape} from 'react-intl';
 
 import extensionLibraryContent from '../lib/libraries/extensions/index.jsx';
+import {getEffectiveBlockConfig, getEnabledExtensionIds} from '../lib/filter-toolbox-xml';
 
 import LibraryComponent from '../components/library/library.jsx';
 import extensionIcon from '../components/action-menu/icon--sprite.svg';
@@ -47,7 +49,16 @@ class ExtensionLibrary extends React.PureComponent {
         }
     }
     render () {
-        const extensionLibraryThumbnailData = extensionLibraryContent.map(extension => ({
+        // Bloque B (paso 4): con un config de bloques que restringe, la biblioteca lista solo las extensiones
+        // habilitadas por la docente (o que la plantilla ya usa); sin restricción, todas.
+        const enabledIds = getEnabledExtensionIds(
+            this.props.blockConfig,
+            extensionLibraryContent.map(extension => extension.extensionId).filter(Boolean)
+        );
+        const availableExtensions = enabledIds ?
+            extensionLibraryContent.filter(extension => enabledIds.indexOf(extension.extensionId) !== -1) :
+            extensionLibraryContent;
+        const extensionLibraryThumbnailData = availableExtensions.map(extension => ({
             rawURL: extension.iconURL || extensionIcon,
             ...extension
         }));
@@ -66,6 +77,11 @@ class ExtensionLibrary extends React.PureComponent {
 }
 
 ExtensionLibrary.propTypes = {
+    blockConfig: PropTypes.shape({
+        armedBlocks: PropTypes.arrayOf(PropTypes.string),
+        blocks: PropTypes.arrayOf(PropTypes.string),
+        extensions: PropTypes.arrayOf(PropTypes.string)
+    }),
     intl: intlShape.isRequired,
     onCategorySelected: PropTypes.func,
     onRequestClose: PropTypes.func,
@@ -73,4 +89,9 @@ ExtensionLibrary.propTypes = {
     vm: PropTypes.instanceOf(VM).isRequired // eslint-disable-line react/no-unused-prop-types
 };
 
-export default injectIntl(ExtensionLibrary);
+const mapStateToProps = state => ({
+    // Config efectivo: con el ojo "Mostrar todos los bloques" (si la docente lo permite) es null y no filtra.
+    blockConfig: getEffectiveBlockConfig(state.scratchGui.blockConfig, state.scratchGui.blockShowAll)
+});
+
+export default injectIntl(connect(mapStateToProps)(ExtensionLibrary));

@@ -274,6 +274,11 @@ $fade-out-distance: 15px;
 }
 
 
+.extension-button-hidden {
+    /* Bloque B (paso 4): sin extensiones habilitadas por la docente no hay nada que agregar. */
+    display: none;
+}
+
 .extension-button {
     background: none;
     border: none;

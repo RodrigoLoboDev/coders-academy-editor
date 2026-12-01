@@ -73,6 +73,7 @@ const GUIComponent = props => {
         canChangeLanguage,
         canChangeTheme,
         canCreateNew,
+        canAddExtensions,
         canEditTitle,
         canManageFiles,
         canRemix,
@@ -141,6 +142,10 @@ const GUIComponent = props => {
         return <Box {...componentProps}>{children}</Box>;
     }
 
+    // Bloque B (paso 4): se oculta el botón "Añadir extensión" si la docente no habilitó ninguna.
+    const extensionButtonClassName = classNames(styles.extensionButtonContainer, {
+        [styles.extensionButtonHidden]: !canAddExtensions
+    });
     const tabClassNames = {
         tabs: styles.tabs,
         tab: classNames(tabStyles.reactTabsTab, styles.tab),
@@ -372,7 +377,7 @@ const GUIComponent = props => {
                                             vm={vm}
                                         />
                                     </Box>
-                                    <Box className={styles.extensionButtonContainer}>
+                                    <Box className={extensionButtonClassName}>
                                         <button
                                             className={styles.extensionButton}
                                             title={intl.formatMessage(messages.addExtension)}
@@ -441,6 +446,7 @@ GUIComponent.propTypes = {
     canChangeTheme: PropTypes.bool,
     canCreateCopy: PropTypes.bool,
     canCreateNew: PropTypes.bool,
+    canAddExtensions: PropTypes.bool,
     canEditTitle: PropTypes.bool,
     canManageFiles: PropTypes.bool,
     canRemix: PropTypes.bool,
@@ -513,6 +519,7 @@ GUIComponent.defaultProps = {
     canChangeLanguage: true,
     canChangeTheme: true,
     canCreateNew: false,
+    canAddExtensions: true,
     canEditTitle: false,
     canManageFiles: true,
     canRemix: false,

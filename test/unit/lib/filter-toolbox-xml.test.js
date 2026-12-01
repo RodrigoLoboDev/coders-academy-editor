@@ -1,5 +1,10 @@
 /* eslint-env jest */
-import filterToolboxXML, {getEffectiveBlockConfig, isRestrictive} from '../../../src/lib/filter-toolbox-xml';
+import filterToolboxXML, {
+    getEffectiveBlockConfig,
+    getEnabledExtensionIds,
+    isExtensionEnabled,
+    isRestrictive
+} from '../../../src/lib/filter-toolbox-xml';
 
 // El jsdom de jest 21 no trae XMLSerializer (los navegadores sí): se simula con outerHTML, que
 // alcanza porque los tests miran qué bloques y categorías quedan, no el formato exacto.
@@ -60,8 +65,8 @@ describe('filterToolboxXML', () => {
 
     test('deja solo los bloques habilitados y descarta categorías vacías', () => {
         const out = filterToolboxXML(XML, {blocks: ['motion_movesteps', 'event_whenflagclicked']});
-        expect(types(out)).toEqual(['motion_movesteps', 'event_whenflagclicked', 'pen_clear']);
-        expect(ids(out)).toEqual(['motion', 'events', 'pen']);
+        expect(types(out)).toEqual(['motion_movesteps', 'event_whenflagclicked']);
+        expect(ids(out)).toEqual(['motion', 'events']);
     });
 
     test('conserva los valores anidados (shadow) del bloque habilitado', () => {
@@ -95,9 +100,26 @@ describe('filterToolboxXML', () => {
         expect(ids(filterToolboxXML(XML, {blocks: ['motion_movesteps', 'variables']}))).toContain('variables');
     });
 
-    test('las extensiones no se tocan hasta el paso 4', () => {
+    test('una extensión no habilitada se oculta', () => {
         const out = filterToolboxXML(XML, {blocks: ['motion_movesteps']});
+        expect(ids(out)).not.toContain('pen');
+        expect(types(out)).not.toContain('pen_clear');
+    });
+
+    test('una extensión tildada en extensions se ve', () => {
+        const out = filterToolboxXML(XML, {blocks: ['motion_movesteps'], extensions: ['pen']});
+        expect(ids(out)).toContain('pen');
         expect(types(out)).toContain('pen_clear');
+    });
+
+    test('una extensión cuyos bloques la plantilla ya trae armados se ve aunque no esté tildada', () => {
+        const out = filterToolboxXML(XML, {blocks: ['motion_movesteps'], armedBlocks: ['pen_penDown']});
+        expect(ids(out)).toContain('pen');
+    });
+
+    test('con solo extensiones tildadas (sin bloques) la paleta muestra solo esas extensiones', () => {
+        const out = filterToolboxXML(XML, {extensions: ['pen']});
+        expect(ids(out)).toEqual(['pen']);
     });
 
     test('si el XML no se puede leer devuelve el original', () => {
@@ -125,5 +147,55 @@ describe('getEffectiveBlockConfig', () => {
     test('proyecto libre (config null) sigue en null', () => {
         expect(getEffectiveBlockConfig(null, true)).toBeNull();
         expect(getEffectiveBlockConfig(null, false)).toBeNull();
+    });
+});
+
+describe('isRestrictive con extensiones', () => {
+    test('un config con solo extensiones restringe', () => {
+        expect(isRestrictive({blocks: [], armedBlocks: [], extensions: ['pen']})).toBe(true);
+    });
+    test('sin bloques, armados ni extensiones no restringe', () => {
+        expect(isRestrictive({blocks: [], armedBlocks: [], extensions: []})).toBe(false);
+    });
+});
+
+describe('isExtensionEnabled y getEnabledExtensionIds', () => {
+    const all = ['music', 'pen', 'videoSensing', 'makeymakey'];
+
+    test('habilitada por extensions o por bloques armados con su prefijo', () => {
+        const config = {blocks: ['a'], extensions: ['music'], armedBlocks: ['pen_penDown']};
+        expect(isExtensionEnabled(config, 'music')).toBe(true);
+        expect(isExtensionEnabled(config, 'pen')).toBe(true);
+        expect(isExtensionEnabled(config, 'videoSensing')).toBe(false);
+    });
+
+    test('el prefijo es exacto: pen_ no habilita a otra extensión que empiece parecido', () => {
+        expect(isExtensionEnabled({armedBlocks: ['pencil_x']}, 'pen')).toBe(false);
+        expect(isExtensionEnabled({armedBlocks: ['penguin_x']}, 'pen')).toBe(false);
+    });
+
+    test('sin config o sin id no hay nada habilitado', () => {
+        expect(isExtensionEnabled(null, 'pen')).toBe(false);
+        expect(isExtensionEnabled({extensions: ['pen']}, '')).toBe(false);
+    });
+
+    test('sin restricción devuelve null (todas permitidas)', () => {
+        expect(getEnabledExtensionIds(null, all)).toBeNull();
+        expect(getEnabledExtensionIds({blocks: [], armedBlocks: [], extensions: []}, all)).toBeNull();
+    });
+
+    test('con restricción devuelve solo las habilitadas, en el orden de la biblioteca', () => {
+        const config = {blocks: ['a'], extensions: ['makeymakey', 'music'], armedBlocks: []};
+        expect(getEnabledExtensionIds(config, all)).toEqual(['music', 'makeymakey']);
+    });
+
+    test('con restricción y ninguna habilitada devuelve una lista vacía', () => {
+        expect(getEnabledExtensionIds({blocks: ['a'], extensions: [], armedBlocks: []}, all)).toEqual([]);
+    });
+
+    test('el ojo "mostrar todos" libera las extensiones (config efectivo null)', () => {
+        const config = {blocks: ['a'], extensions: [], armedBlocks: [], allowShowAll: true};
+        expect(getEnabledExtensionIds(getEffectiveBlockConfig(config, true), all)).toBeNull();
+        expect(getEnabledExtensionIds(getEffectiveBlockConfig(config, false), all)).toEqual([]);
     });
 });

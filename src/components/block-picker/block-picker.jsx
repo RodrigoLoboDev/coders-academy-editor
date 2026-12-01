@@ -5,13 +5,16 @@ import ScratchBlocks from 'scratch-blocks';
 
 import makeToolboxXML from '../../lib/make-toolbox-xml';
 import getArmedBlocks from '../../lib/armed-blocks';
+import extensionLibraryContent from '../../lib/libraries/extensions/index.jsx';
 import {
     PRESETS,
     applyPreset,
     buildBlockConfig,
     buildCatalog,
     categoryState,
+    extensionsFromConfig,
     isEmptyConfig,
+    presetExtensions,
     selectionFromConfig,
     setCategory,
     toggleItem,
@@ -24,7 +27,8 @@ import styles from './block-picker.css';
  * Bloque B del roadmap (paso 3) — ventana "Bloques habilitados": la docente/admin elige qué bloques
  * ve el alumno en una plantilla. Solo se abre desde el editor en modo docente (render-gui.jsx,
  * TeacherEditorRoute). Casilla por bloque y por categoría; Variables y Mis bloques son un solo
- * interruptor (son categorías dinámicas, no tienen bloques fijos). Las extensiones son del paso 4.
+ * interruptor (son categorías dinámicas, no tienen bloques fijos). Al final, una casilla por extensión
+ * (paso 4): una extensión que la plantilla ya usa se ve igual aunque no se tilde.
  *
  * Es una ayuda para la clase, no una restricción de seguridad: un .sb3 importado puede traer otros
  * bloques. La ventana lo aclara.
@@ -189,6 +193,45 @@ CategoryRow.propTypes = {
     selected: PropTypes.instanceOf(Set).isRequired
 };
 
+// Extensiones de la biblioteca que la docente puede habilitar (las 11 del editor, en el orden de la biblioteca).
+const EXTENSIONS = extensionLibraryContent.filter(extension => extension.extensionId);
+const EXTENSION_IDS = EXTENSIONS.map(extension => extension.extensionId);
+
+const ExtensionItem = ({extension, checked, onToggle}) => {
+    const handleChange = useCallback(() => onToggle(extension.extensionId), [onToggle, extension.extensionId]);
+    return (
+        <label className={styles.extensionRow}>
+            <input
+                checked={checked}
+                className={styles.checkbox}
+                type="checkbox"
+                onChange={handleChange}
+            />
+            <img
+                alt=""
+                className={styles.extensionIcon}
+                src={extension.insetIconURL || extension.iconURL}
+            />
+            <span className={styles.extensionName}>{extension.name}</span>
+            {extension.bluetoothRequired && (
+                <span className={styles.extensionTag}>{'necesita dispositivo'}</span>
+            )}
+        </label>
+    );
+};
+
+ExtensionItem.propTypes = {
+    checked: PropTypes.bool.isRequired,
+    extension: PropTypes.shape({
+        bluetoothRequired: PropTypes.bool,
+        extensionId: PropTypes.string,
+        iconURL: PropTypes.string,
+        insetIconURL: PropTypes.string,
+        name: PropTypes.node
+    }).isRequired,
+    onToggle: PropTypes.func.isRequired
+};
+
 const BlockPicker = ({vm, initialConfig, onApply, onReset, onPreview, onClose}) => {
     const catalog = useMemo(() => buildCatalog([
         makeToolboxXML(false, false, '', [], '', '', ''),
@@ -197,6 +240,7 @@ const BlockPicker = ({vm, initialConfig, onApply, onReset, onPreview, onClose}) 
     const labels = useMemo(() => buildLabels(catalog), [catalog]);
 
     const [selected, setSelected] = useState(() => selectionFromConfig(initialConfig));
+    const [selectedExtensions, setSelectedExtensions] = useState(() => extensionsFromConfig(initialConfig));
     const [allowShowAll, setAllowShowAll] = useState(Boolean(initialConfig && initialConfig.allowShowAll));
     const [expanded, setExpanded] = useState({});
     const [busy, setBusy] = useState(false);
@@ -204,9 +248,10 @@ const BlockPicker = ({vm, initialConfig, onApply, onReset, onPreview, onClose}) 
 
     const buildConfig = useCallback(() => buildBlockConfig({
         selected,
+        extensions: selectedExtensions,
         armedBlocks: getArmedBlocks(vm.toJSON()),
         allowShowAll
-    }), [selected, vm, allowShowAll]);
+    }), [selected, selectedExtensions, vm, allowShowAll]);
 
     const handleApply = useCallback(() => {
         const config = buildConfig();
@@ -216,7 +261,7 @@ const BlockPicker = ({vm, initialConfig, onApply, onReset, onPreview, onClose}) 
             return;
         }
         if (isEmptyConfig(config)) {
-            setError('Marcá al menos un bloque, o usá "Volver a todos los bloques".');
+            setError('Marcá al menos un bloque o una extensión, o usá "Volver a todos los bloques".');
             return;
         }
         setBusy(true);
@@ -239,14 +284,21 @@ const BlockPicker = ({vm, initialConfig, onApply, onReset, onPreview, onClose}) 
     const handlePreview = useCallback(() => {
         const config = buildConfig();
         if (isEmptyConfig(config)) {
-            setError('Marcá al menos un bloque para ver cómo lo ve el alumno.');
+            setError('Marcá al menos un bloque o una extensión para ver cómo lo ve el alumno.');
             return;
         }
         onPreview(config);
         onClose();
     }, [buildConfig, onPreview, onClose]);
 
-    const handlePreset = useCallback(presetId => setSelected(applyPreset(catalog, presetId)), [catalog]);
+    const handlePreset = useCallback(presetId => {
+        setSelected(applyPreset(catalog, presetId));
+        setSelectedExtensions(presetExtensions(presetId, EXTENSION_IDS));
+    }, [catalog]);
+    const handleToggleExtension = useCallback(
+        extensionId => setSelectedExtensions(current => toggleItem(current, extensionId)),
+        []
+    );
     const handleSetCategory = useCallback(
         (category, on) => setSelected(current => setCategory(current, category, on)),
         []
@@ -310,6 +362,23 @@ const BlockPicker = ({vm, initialConfig, onApply, onReset, onPreview, onClose}) 
                             onToggleOpen={handleToggleOpen}
                         />
                     ))}
+                    <div className={styles.extensionsSection}>
+                        <h3 className={styles.extensionsTitle}>{'Extensiones'}</h3>
+                        <p className={styles.extensionsHint}>
+                            {'Las que la plantilla ya usa se ven siempre. Si no habilitás ninguna, el alumno no ' +
+                                've el botón para agregar extensiones.'}
+                        </p>
+                        <div className={styles.extensionList}>
+                            {EXTENSIONS.map(extension => (
+                                <ExtensionItem
+                                    checked={selectedExtensions.has(extension.extensionId)}
+                                    extension={extension}
+                                    key={extension.extensionId}
+                                    onToggle={handleToggleExtension}
+                                />
+                            ))}
+                        </div>
+                    </div>
                 </div>
 
                 <div className={styles.footer}>

@@ -11,7 +11,8 @@
  */
 
 // Categorías propias de la paleta (ids de los <category> que arma make-toolbox-xml.js). Cualquier
-// otra categoría es una extensión: el filtro de extensiones es del paso 4, por ahora no se toca.
+// otra categoría es una extensión (lápiz, video…): se habilita por `extensions` o porque la plantilla ya
+// usa sus bloques (ver isExtensionEnabled).
 const CORE_CATEGORY_IDS = [
     'motion', 'looks', 'sound', 'events', 'control', 'sensing', 'operators', 'variables', 'myBlocks'
 ];
@@ -23,14 +24,43 @@ const CUSTOM_CATEGORY_IDS = ['variables', 'myBlocks'];
 
 /**
  * @param {?object} blockConfig - config de la plantilla, o null/undefined para proyecto libre.
- * @returns {boolean} - true si el config limita la paleta. Un config sin ningún bloque habilitado
- *   se ignora (mostraría una paleta vacía), igual que el no-config.
+ * @returns {boolean} - true si el config limita la paleta. Un config sin ningún bloque ni extensión
+ *   habilitados se ignora (mostraría una paleta vacía), igual que el no-config.
  */
 const isRestrictive = function (blockConfig) {
     if (!blockConfig || typeof blockConfig !== 'object') return false;
     const blocks = Array.isArray(blockConfig.blocks) ? blockConfig.blocks : [];
     const armed = Array.isArray(blockConfig.armedBlocks) ? blockConfig.armedBlocks : [];
-    return blocks.length + armed.length > 0;
+    const extensions = Array.isArray(blockConfig.extensions) ? blockConfig.extensions : [];
+    return blocks.length + armed.length + extensions.length > 0;
+};
+
+/**
+ * Una extensión está habilitada si la docente la tildó (`extensions`) o si la plantilla ya trae armados
+ * bloques suyos (los opcodes de una extensión empiezan con su id, ej. `pen_penDown`): lo que la plantilla
+ * ya usa se ve siempre. Solo tiene sentido con un config que restringe (ver isRestrictive).
+ * @param {?object} blockConfig - config de la plantilla.
+ * @param {string} extensionId - id de la extensión (el de su categoría en la paleta).
+ * @returns {boolean} - true si se puede usar.
+ */
+const isExtensionEnabled = function (blockConfig, extensionId) {
+    if (!blockConfig || !extensionId) return false;
+    const extensions = Array.isArray(blockConfig.extensions) ? blockConfig.extensions : [];
+    if (extensions.indexOf(extensionId) !== -1) return true;
+    const armed = Array.isArray(blockConfig.armedBlocks) ? blockConfig.armedBlocks : [];
+    const prefix = `${extensionId}_`;
+    return armed.some(opcode => typeof opcode === 'string' && opcode.indexOf(prefix) === 0);
+};
+
+/**
+ * @param {?object} blockConfig - config que realmente se aplica (ver getEffectiveBlockConfig).
+ * @param {Array.<string>} allExtensionIds - ids de todas las extensiones de la biblioteca.
+ * @returns {?Array.<string>} - null si no hay restricción (todas permitidas), o los ids habilitados
+ *   (puede ser una lista vacía: ninguna).
+ */
+const getEnabledExtensionIds = function (blockConfig, allExtensionIds) {
+    if (!isRestrictive(blockConfig)) return null;
+    return allExtensionIds.filter(id => isExtensionEnabled(blockConfig, id));
 };
 
 // `.children` no existe en todos los navegadores/entornos para elementos XML: se usa childNodes.
@@ -55,7 +85,11 @@ const filterToolboxXML = function (toolboxXML, blockConfig) {
             .filter(category => category.tagName === 'category')
             .forEach(category => {
                 const id = category.getAttribute('id');
-                if (CORE_CATEGORY_IDS.indexOf(id) === -1) return; // extensión: paso 4
+                if (CORE_CATEGORY_IDS.indexOf(id) === -1) {
+                    // Extensión: se oculta si no está habilitada.
+                    if (!isExtensionEnabled(blockConfig, id)) category.parentNode.removeChild(category);
+                    return;
+                }
 
                 if (CUSTOM_CATEGORY_IDS.indexOf(id) !== -1) {
                     if (!allowed.has(id)) category.parentNode.removeChild(category);
@@ -107,5 +141,7 @@ const getEffectiveBlockConfig = function (blockConfig, showAll) {
 export {
     filterToolboxXML as default,
     getEffectiveBlockConfig,
+    getEnabledExtensionIds,
+    isExtensionEnabled,
     isRestrictive
 };

@@ -26,6 +26,8 @@ import {
     closeDebugModal
 } from '../reducers/modals';
 import {setBlockConfig} from '../reducers/block-config';
+import extensionLibraryContent from '../lib/libraries/extensions/index.jsx';
+import {getEffectiveBlockConfig, getEnabledExtensionIds} from '../lib/filter-toolbox-xml';
 
 import FontLoaderHOC from '../lib/font-loader-hoc.jsx';
 import LocalizationHOC from '../lib/localization-hoc.jsx';
@@ -157,9 +159,18 @@ GUI.defaultProps = {
     onVmInit: (/* vm */) => {}
 };
 
+const EXTENSION_IDS = extensionLibraryContent.map(extension => extension.extensionId).filter(Boolean);
+
 const mapStateToProps = state => {
     const loadingState = state.scratchGui.projectState.loadingState;
+    // Bloque B (paso 4): sin ninguna extensión habilitada (ni usada por la plantilla) el botón "Añadir
+    // extensión" no tendría nada que ofrecer, así que se oculta.
+    const enabledExtensions = getEnabledExtensionIds(
+        getEffectiveBlockConfig(state.scratchGui.blockConfig, state.scratchGui.blockShowAll),
+        EXTENSION_IDS
+    );
     return {
+        canAddExtensions: enabledExtensions === null || enabledExtensions.length > 0,
         activeTabIndex: state.scratchGui.editorTab.activeTabIndex,
         alertsVisible: state.scratchGui.alerts.visible,
         backdropLibraryVisible: state.scratchGui.modals.backdropLibrary,
