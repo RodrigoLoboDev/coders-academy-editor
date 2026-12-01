@@ -1,7 +1,7 @@
 import bindAll from 'lodash.bindall';
 import debounce from 'lodash.debounce';
 import defaultsDeep from 'lodash.defaultsdeep';
-import filterToolboxXML from '../lib/filter-toolbox-xml';
+import filterToolboxXML, {getEffectiveBlockConfig} from '../lib/filter-toolbox-xml';
 import makeToolboxXML from '../lib/make-toolbox-xml';
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -159,7 +159,8 @@ class Blocks extends React.Component {
             this.props.locale !== nextProps.locale ||
             this.props.anyModalVisible !== nextProps.anyModalVisible ||
             this.props.stageSize !== nextProps.stageSize ||
-            this.props.blockConfig !== nextProps.blockConfig
+            this.props.blockConfig !== nextProps.blockConfig ||
+            this.props.blockShowAll !== nextProps.blockShowAll
         );
     }
     componentDidUpdate (prevProps) {
@@ -169,7 +170,7 @@ class Blocks extends React.Component {
         }
 
         // El config de bloques llega después de abrir el proyecto: hay que rearmar la paleta.
-        if (this.props.blockConfig !== prevProps.blockConfig) {
+        if (this.props.blockConfig !== prevProps.blockConfig || this.props.blockShowAll !== prevProps.blockShowAll) {
             const toolboxXML = this.getToolboxXML();
             if (toolboxXML) {
                 this.props.updateToolboxState(toolboxXML);
@@ -394,7 +395,7 @@ class Blocks extends React.Component {
                 stageCostumes[stageCostumes.length - 1].name,
                 targetSounds.length > 0 ? targetSounds[targetSounds.length - 1].name : '',
                 getColorsForTheme(this.props.theme)
-            ), this.props.blockConfig);
+            ), getEffectiveBlockConfig(this.props.blockConfig, this.props.blockShowAll));
         } catch {
             return null;
         }
@@ -580,6 +581,7 @@ class Blocks extends React.Component {
         const {
             anyModalVisible,
             blockConfig,
+            blockShowAll,
             canUseCloud,
             customProceduresVisible,
             extensionLibraryVisible,
@@ -649,6 +651,7 @@ Blocks.propTypes = {
         blocks: PropTypes.arrayOf(PropTypes.string),
         armedBlocks: PropTypes.arrayOf(PropTypes.string)
     }),
+    blockShowAll: PropTypes.bool,
     customProceduresVisible: PropTypes.bool,
     extensionLibraryVisible: PropTypes.bool,
     isRtl: PropTypes.bool,
@@ -710,6 +713,7 @@ const mapStateToProps = state => ({
         state.scratchGui.mode.isFullScreen
     ),
     blockConfig: state.scratchGui.blockConfig,
+    blockShowAll: state.scratchGui.blockShowAll,
     extensionLibraryVisible: state.scratchGui.modals.extensionLibrary,
     isRtl: state.locales.isRtl,
     locale: state.locales.locale,

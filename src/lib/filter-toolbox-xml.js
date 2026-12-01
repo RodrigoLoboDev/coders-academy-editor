@@ -91,7 +91,21 @@ const filterToolboxXML = function (toolboxXML, blockConfig) {
     }
 };
 
+/**
+ * Config que realmente se aplica a la paleta. El alumno puede elegir "Mostrar todos los bloques" solo si
+ * la docente lo permitió (`allowShowAll`): sin ese permiso el config rige siempre, aunque `showAll` llegue
+ * en true por error.
+ * @param {?object} blockConfig - config de la plantilla (null = proyecto libre).
+ * @param {boolean} showAll - true si el alumno eligió ver todos los bloques.
+ * @returns {?object} - el config a aplicar, o null para mostrar todo.
+ */
+const getEffectiveBlockConfig = function (blockConfig, showAll) {
+    if (showAll && blockConfig && blockConfig.allowShowAll === true) return null;
+    return blockConfig;
+};
+
 export {
     filterToolboxXML as default,
+    getEffectiveBlockConfig,
     isRestrictive
 };

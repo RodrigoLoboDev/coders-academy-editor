@@ -27,6 +27,7 @@ import SettingsMenu from './settings-menu.jsx';
 import DarkModeToggle from './dark-mode-toggle.jsx';
 import BlocksSizeToggle from './blocks-size-toggle.jsx';
 import ProjectorModeToggle from './projector-mode-toggle.jsx';
+import ShowAllBlocksToggle from './show-all-blocks-toggle.jsx';
 
 import {openTipsLibrary} from '../../reducers/modals';
 import {setPlayer} from '../../reducers/mode';
@@ -543,6 +544,7 @@ class MenuBar extends React.Component {
                         </div>
                         {/* Debug sacado (sesión 32), toggle de modo oscuro agregado en su lugar */}
                         <BlocksSizeToggle />
+                        <ShowAllBlocksToggle />
                         <ProjectorModeToggle />
                         <DarkModeToggle />
                     </div>

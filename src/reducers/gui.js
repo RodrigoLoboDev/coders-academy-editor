@@ -5,7 +5,11 @@ import cardsReducer, {cardsInitialState} from './cards';
 import colorPickerReducer, {colorPickerInitialState} from './color-picker';
 import connectionModalReducer, {connectionModalInitialState} from './connection-modal';
 import customProceduresReducer, {customProceduresInitialState} from './custom-procedures';
-import blockConfigReducer, {blockConfigInitialState} from './block-config';
+import blockConfigReducer, {
+    blockConfigInitialState,
+    blockShowAllInitialState,
+    showAllReducer as blockShowAllReducer
+} from './block-config';
 import blockDragReducer, {blockDragInitialState} from './block-drag';
 import editorTabReducer, {editorTabInitialState} from './editor-tab';
 import hoveredTargetReducer, {hoveredTargetInitialState} from './hovered-target';
@@ -38,6 +42,7 @@ const guiInitialState = {
     alerts: alertsInitialState,
     assetDrag: assetDragInitialState,
     blockConfig: blockConfigInitialState,
+    blockShowAll: blockShowAllInitialState,
     blockDrag: blockDragInitialState,
     cards: cardsInitialState,
     colorPicker: colorPickerInitialState,
@@ -139,6 +144,7 @@ const guiReducer = combineReducers({
     alerts: alertsReducer,
     assetDrag: assetDragReducer,
     blockConfig: blockConfigReducer,
+    blockShowAll: blockShowAllReducer,
     blockDrag: blockDragReducer,
     cards: cardsReducer,
     colorPicker: colorPickerReducer,

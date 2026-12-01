@@ -1,5 +1,5 @@
 /* eslint-env jest */
-import filterToolboxXML, {isRestrictive} from '../../../src/lib/filter-toolbox-xml';
+import filterToolboxXML, {getEffectiveBlockConfig, isRestrictive} from '../../../src/lib/filter-toolbox-xml';
 
 // El jsdom de jest 21 no trae XMLSerializer (los navegadores sí): se simula con outerHTML, que
 // alcanza porque los tests miran qué bloques y categorías quedan, no el formato exacto.
@@ -102,5 +102,28 @@ describe('filterToolboxXML', () => {
 
     test('si el XML no se puede leer devuelve el original', () => {
         expect(filterToolboxXML('<xml><category', {blocks: ['motion_movesteps']})).toBe('<xml><category');
+    });
+});
+
+describe('getEffectiveBlockConfig', () => {
+    const allowed = {blocks: ['motion_movesteps'], allowShowAll: true};
+    const notAllowed = {blocks: ['motion_movesteps'], allowShowAll: false};
+
+    test('sin elegir ver todo, rige el config', () => {
+        expect(getEffectiveBlockConfig(allowed, false)).toBe(allowed);
+    });
+
+    test('con permiso de la docente y elegido, muestra todo (null)', () => {
+        expect(getEffectiveBlockConfig(allowed, true)).toBeNull();
+    });
+
+    test('sin permiso, el config rige aunque showAll llegue en true', () => {
+        expect(getEffectiveBlockConfig(notAllowed, true)).toBe(notAllowed);
+        expect(getEffectiveBlockConfig({blocks: ['a']}, true)).toEqual({blocks: ['a']});
+    });
+
+    test('proyecto libre (config null) sigue en null', () => {
+        expect(getEffectiveBlockConfig(null, true)).toBeNull();
+        expect(getEffectiveBlockConfig(null, false)).toBeNull();
     });
 });
