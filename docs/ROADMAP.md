@@ -1,4 +1,4 @@
-# Hoja de ruta del editor — decisiones y pendientes (actualizado el 30/11/2026)
+# Hoja de ruta del editor — decisiones y pendientes (actualizado el 01/12/2026)
 
 Este documento es el punto de arranque de la próxima sesión. Lo ya hecho está en `DESIGN.md` (secciones 3b a 3e);
 acá van **lo decidido que todavía no se hizo** (el bloque A ya está hecho, ver sección 1), el orden de trabajo y lo que falta medir. Quien decide es Rodrigo.
@@ -74,11 +74,25 @@ docente cuando exista forma de distinguirla.
    - **Paso 2 del editor HECHO el 30/11/2026** (filtro + lectura del alumno, detalle en `DESIGN.md` 3e); falta ver
      la paleta filtrada de punta a punta cuando la API devuelva `blockConfig`. Variables/Mis bloques se habilitan con
      su id (`variables`, `myBlocks`) dentro de `blocks`; un config sin bloques se ignora.
-   - El paso 1 se planifica con `/feature` dentro de `coders-academy-platform`; el editor no empieza hasta que la API
-     esté lista.
-6. En el editor (pasos 3 y 4 del plan; el filtro ya está hecho): filtrar el XML de la paleta (`src/lib/make-toolbox-xml.js`) por tipo de bloque, ocultar categorías
-   vacías y las extensiones no habilitadas, y la interfaz de casillas para la docente.
+   - **Paso 1 (API) HECHO y en producción. Paso 3 del editor HECHO el 01/12/2026** (ventana "Bloques habilitados",
+     vista "como alumno" y `armedBlocks` al guardar; detalle en `DESIGN.md` 3e). Probado de punta a punta con una
+     plantilla real y un alumno real.
+6. En el editor: el filtro de la paleta y la interfaz de casillas ya están hechos (pasos 2 y 3). **Falta el paso 4:**
+   las extensiones no habilitadas (`extensions`, hoy siempre `[]`) y el chip "Mostrar todos los bloques" del alumno
+   para `allowShowAll` (hoy el interruptor se guarda pero el alumno todavía no tiene el botón).
 7. Panel de reto con pasos y bloques esperados + celebración.
+
+**B2. Mejoras anotadas tras probar el paso 3 (01/12/2026, a pedido de Rodrigo; cada una con su `/feature`):**
+- **Acceso rápido a "Tareas asignadas"** (hoy solo en Ajustes → Mis proyectos → pestaña): botón visible afuera del
+  menú. Evaluar el nombre ("Tareas asignadas" u otro). El número del distintivo es `tasks.length` de
+  `GET /scratch-templates/assigned/:studentId` (`project-picker.jsx`): **todas** las tareas asignadas, también las ya
+  empezadas; no cuenta solo las pendientes. Decidir si debería contar solo las sin terminar.
+- **Franja de la tarea (`task-banner`):** la fila con nombre, relato y "Ver más" le quita alto al editor del alumno.
+  Evaluar achicarla, plegarla por defecto o moverla a un panel; tener en cuenta la netbook (1366x590).
+- **Uso de relato y misión:** Rodrigo duda si conviene que el alumno los lea en el editor o que la docente los
+  explique en vivo (TV o pantalla compartida) y el editor quede más liviano. Probar en clase real antes de decidir; el
+  modo proyector ya existe. Alternativa: dejar la franja opcional por plantilla.
+- **Textos de los bloques en la ventana de la docente:** los dos "girar" se leen igual; sumar ↻ / ↺.
 
 **C. Después:** ayuda por bloque en castellano (una frase al pasar el mouse), QR en "Compartir" de `/jugar/:id`,
 nombres de archivo con hash en el build (cada deploy obliga hoy a las netbooks a bajar todo de nuevo).
@@ -106,7 +120,7 @@ nombres de archivo con hash en el build (cada deploy obliga hoy a las netbooks a
 - Páginas de prueba **sin login ni datos** (solo en `npm start`): `/blocks-only.html` (solo la paleta y el área de
   código) y `/player.html` ("See inside" abre el editor completo; no pasa el logo, así que se ve una imagen rota; y
   no quitan la pantalla de carga: `document.getElementById('boot-splash').remove()`).
-- Tests: `npx jest test/unit` (48 suites, 333 tests). Lint: quedan errores previos en `render-gui.jsx` y `public-player.jsx` que no
+- Tests: `npx jest test/unit` (50 suites, 363 tests). Lint: quedan errores previos en `render-gui.jsx` y `public-player.jsx` que no
   son de lo nuevo; lo que se toque debe pasar `npx eslint`.
 - Un servidor viejo en el puerto 8601 hace que uno nuevo falle con `EADDRINUSE` y se sigan viendo cambios viejos:
   `lsof -ti :8601 | xargs kill`.

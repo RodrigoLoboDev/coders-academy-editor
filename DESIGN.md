@@ -254,11 +254,10 @@ reemplazar en los `.css`):
   escala es un override temporal (`setBlocksScaleOverride`): no pisa el tamaño elegido. Lo ve cualquier usuario
   del editor (no hay forma de distinguir a la docente todavía).
 
-### Bloques habilitados por plantilla, paso 2 [HECHO 30/11/2026, sin desplegar]
+### Bloques habilitados por plantilla, paso 2 [HECHO 30/11/2026, en producción]
 
-Plan del bloque B en `docs/ROADMAP.md`. Hecho solo el lado del editor que **lee** la configuración; la API
-(paso 1) y las casillas de la docente (paso 3) faltan, así que hoy el editor recibe siempre `blockConfig` vacío y
-nada cambia para nadie.
+Plan del bloque B en `docs/ROADMAP.md`. Lado del editor que **lee** la configuración (la API ya la guarda y la
+devuelve desde el paso 1; el paso 3, abajo, es la interfaz de la docente).
 
 - **`lib/filter-toolbox-xml.js`:** filtra el XML de `make-toolbox-xml.js` (que no se modificó) por `blockConfig`
   `{version, blocks, extensions, armedBlocks, allowShowAll}`. Lista de permitidos (`blocks` + `armedBlocks`); quita
@@ -272,9 +271,34 @@ nada cambia para nadie.
   rearma la paleta cuando cambia. Es una restricción de interfaz, no de seguridad (un `.sb3` importado puede
   traer otros bloques).
 - **A mirar con la API real:** el config llega después de abrir el proyecto, así que la paleta completa podría verse
-  un instante antes de filtrarse.
+  un instante antes de filtrarse. Con una plantilla real, el alumno vio los bloques elegidos (probado el 01/12/2026).
 - **Tests:** `test/unit/lib/filter-toolbox-xml.test.js` (11). El jsdom de jest 21 no trae `XMLSerializer`; el test
   lo simula con `outerHTML`.
+
+### Bloques habilitados por plantilla, paso 3: ventana de la docente [HECHO 01/12/2026, sin desplegar]
+
+- **Dónde:** Ajustes → "Bloques habilitados" (solo en el editor de la docente/admin, `TeacherEditorRoute`). Queda
+  deshabilitado hasta que la plantilla tenga su primer guardado (sin id no hay a dónde mandar el config).
+- **Ventana (`components/block-picker/`):** casilla por bloque y por categoría (estado intermedio, contador `3/12`,
+  se despliega); Variables y Mis bloques son un solo interruptor; interruptor "El alumno puede mostrar todos los
+  bloques" (`allowShowAll`); atajos Todos / Ninguno / Solo Movimiento y Eventos. Paleta oscura fija, igual que los
+  otros pickers de la docente (no sigue el tema). Entra en 1366x413 de área visible: encabezado y botones fijos, la
+  lista desplaza por dentro.
+- **Catálogo y textos:** salen del mismo `makeToolboxXML` (sprite + Escenario, unidos) y de `block.toString()` de
+  scratch-blocks sobre un workspace sin dibujar (ej. "mover … pasos"); si falla, el opcode hace de texto. Detalle
+  cosmético: los dos bloques "girar" se leen igual (la flecha es un ícono).
+- **Cuándo se manda el config:** `Aplicar` hace un PATCH a `/admin/scratch-templates/:id` con el config completo;
+  además, cada guardado de la plantilla recalcula `armedBlocks` (`lib/armed-blocks.js`, opcodes no `shadow` del
+  proyecto) y manda otro PATCH aparte. Gancho: prop `onProjectSaved(id, savedVMState)` de `ProjectSaverHOC`
+  (fire-and-forget: un fallo muestra un aviso en la barra y nunca hace fallar el guardado del proyecto).
+  `Volver a todos los bloques` manda `blockConfig: null`.
+- **Vista "como alumno":** reusa la prop `blockConfig` del paso 2 con el borrador; chip amarillo "Vista de alumno ·
+  Salir" en la barra. `extensions` va siempre `[]` (paso 4).
+- **Reglas:** `Aplicar` se rechaza solo si no queda ningún bloque disponible (ni armados); la validación del cliente
+  repite los límites de la API (100 caracteres, 2000 elementos, versión 1) y la API decide.
+- **Probado el 01/12/2026** con la API de producción y una plantilla de prueba (ya borrada): PATCH 200, contrato
+  exacto, `armedBlocks` recalculado al guardar, reset a `null`, vista previa; y con un alumno real, que ve los
+  sprites, el fondo y solo los bloques elegidos.
 
 ## 4. Presupuesto de alto [PROPUESTO]
 

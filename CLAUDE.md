@@ -87,13 +87,19 @@ existen. Lo que sí es estable, y hay que respetar siempre:
   facturación — esta app no tiene ninguna razón para tocar esos datos.
 - Guardado de proyectos: JSON del proyecto desglosado (no el `.sb3` binario), assets subidos por
   separado — permite generar biblioteca de assets compartida y no re-parsear un binario.
-- Auth: sin login de familia/docente en esta app — el "código de acceso" es el único mecanismo del
-  lado del alumno. Desde la Fase 6 se valida **server-side** (`POST /editor-access-code/verify`,
-  código rotativo con vencimiento, ver arriba) — sigue siendo una barrera de producto ("uso
-  exclusivo en la academia"), no reemplaza la falta de auth real del buscador de alumnos
-  (`GET /students/search`, público sin auth) ni de `/scratch-projects/:studentId/...` (accesible
-  por cualquiera que tenga ese `studentId` — trade-off aceptado, ver hallazgos de la auditoría de
-  seguridad en `docs/plan-fases-scratch-plataforma.md` del monorepo privado, Fase 6).
+- Auth: el alumno entra con el "código de acceso" de la clase, que se valida **server-side**
+  (`POST /editor-access-code/verify`, código rotativo con vencimiento, ver arriba) — es una barrera
+  de producto ("uso exclusivo en la academia"). Después de elegir al alumno, la API emite un token de
+  sesión y **`/scratch-projects/:studentId/...` y `/scratch-templates/assigned|clone/...` lo exigen**
+  (`Authorization: Bearer`, y que sea de ESE alumno). El buscador de alumnos (`GET /students/search`)
+  sigue siendo público, sin auth. La docente/admin inicia sesión con usuario y contraseña
+  (`access-gate.jsx`) y usa `/admin/scratch-templates/...` con su token.
+- Bloques habilitados por plantilla: `ScratchTemplate.blockConfig`, JSON
+  `{version: 1, blocks, extensions, armedBlocks, allowShowAll}` (`null` = todos los bloques). La API lo
+  valida estricto (campos desconocidos, otra versión, textos vacíos o de más de 100 caracteres, listas de
+  hasta 2000). La docente lo guarda con `PATCH /admin/scratch-templates/:id`; el alumno lo recibe en vivo en
+  `GET /scratch-projects/:studentId/:projectId` (`null` si la plantilla se desactivó o borró). Es una
+  restricción de interfaz, no de seguridad. Ver `DESIGN.md` 3e.
 - CORS: la API privada tiene que tener el origin de esta app en su whitelist (env var del lado de
   la API, ver el doc privado si hace falta el nombre exacto).
 
