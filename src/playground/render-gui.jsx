@@ -16,13 +16,14 @@ import TemplatePicker from '../components/template-picker/template-picker.jsx';
 import BlockPicker from '../components/block-picker/block-picker.jsx';
 import PublicPlayer from '../components/public-player/public-player.jsx';
 import Divider from '../components/divider/divider.jsx';
-import TaskBanner from '../components/task-banner/task-banner.jsx';
+import TaskMission from '../components/task-mission/task-mission.jsx';
 import ExitEditorGuard from '../components/exit-editor-guard/exit-editor-guard.jsx';
 import SettingsMenu from '../components/settings-menu/settings-menu.jsx';
 import SaveToast from '../components/save-toast/save-toast.jsx';
 import fetchSharedScratchAssets from '../lib/fetch-shared-scratch-assets';
 import getArmedBlocks from '../lib/armed-blocks';
 import countPendingTasks from '../lib/assigned-tasks';
+import {hasTaskContent} from '../lib/task-mission';
 import saveBlockConfig, {fetchBlockConfig} from '../lib/save-block-config';
 import {clearCodeSession, codeSessionMsRemaining} from '../lib/editor-access-code-session';
 
@@ -376,14 +377,21 @@ const StudentEditorRoute = ({WrappedGui}) => {
 
     // Fase 4 del plan (docs/plan-fases-scratch-plataforma.md, monorepo privado) — fetch propio y
     // liviano (solo metadata, no el projectJson pesado que ya trae fetch-project-from-server.js
-    // por su cuenta) para saber si el proyecto abierto viene de una plantilla y armar la franja de
-    // tarea. Un proyecto libre (sin sourceTemplateId) o el sentinela '0' de "nuevo en blanco" no
-    // muestran franja.
+    // por su cuenta) para saber si el proyecto abierto viene de una plantilla y armar el botón "Misión" de
+    // la barra (antes era una franja fija debajo de la barra). Un proyecto libre (sin sourceTemplateId) o el
+    // sentinela '0' de "nuevo en blanco" no muestran el botón.
     const [taskInfo, setTaskInfo] = useState(null);
+    // El panel de la misión se abre solo la primera vez que se abre cada tarea en esta pestaña, para que el
+    // alumno la lea al empezar; después queda cerrado y el botón lo vuelve a abrir.
+    const [missionOpen, setMissionOpen] = useState(false);
+    const openedMissionsRef = useRef(new Set());
+    const handleToggleMission = useCallback(() => setMissionOpen(open => !open), []);
+    const handleCloseMission = useCallback(() => setMissionOpen(false), []);
     // Bloques habilitados de la plantilla de origen (null = proyecto libre, todos los bloques). Se lee en vivo
     // en este mismo fetch: no se copia al proyecto del alumno (ver docs/ROADMAP.md, bloque B).
     const [blockConfig, setBlockConfig] = useState(null);
     useEffect(() => {
+        setMissionOpen(false);
         if (!apiScratchProjectsHost || effectiveProjectId === '0') {
             setTaskInfo(null);
             setBlockConfig(null);
@@ -402,6 +410,14 @@ const StudentEditorRoute = ({WrappedGui}) => {
                         : null
                 );
                 setBlockConfig(project && project.sourceTemplateId ? project.blockConfig || null : null);
+                if (
+                    project && project.sourceTemplateId &&
+                    hasTaskContent({story: project.taskStory, objective: project.taskObjective}) &&
+                    !openedMissionsRef.current.has(effectiveProjectId)
+                ) {
+                    openedMissionsRef.current.add(effectiveProjectId);
+                    setMissionOpen(true);
+                }
             })
             .catch(() => {
                 if (!cancelled) {
@@ -419,6 +435,16 @@ const StudentEditorRoute = ({WrappedGui}) => {
             {() => {
                 const studentRightContent = (
                     <div style={sessionInfoStyle}>
+                        {taskInfo && hasTaskContent(taskInfo) && (
+                            <TaskMission
+                                isOpen={missionOpen}
+                                objective={taskInfo.objective}
+                                story={taskInfo.story}
+                                title={taskInfo.title}
+                                onClose={handleCloseMission}
+                                onToggle={handleToggleMission}
+                            />
+                        )}
                         {assignedTasks && assignedTasks.length > 0 && (
                             <button
                                 style={tasksButtonStyle}
@@ -486,15 +512,6 @@ const StudentEditorRoute = ({WrappedGui}) => {
                         assetHost={apiScratchProjectsHost}
                         projectId={effectiveProjectId}
                         rightContent={studentRightContent}
-                        taskBanner={
-                            taskInfo && (
-                                <TaskBanner
-                                    objective={taskInfo.objective}
-                                    story={taskInfo.story}
-                                    title={taskInfo.title}
-                                />
-                            )
-                        }
                         onClickLogo={onClickLogo}
                         onClickNewProject={() => newProjectTriggerRef.current && newProjectTriggerRef.current.click()}
                         onUpdateProjectThumbnail={saveThumbnailToServer}

@@ -19,7 +19,7 @@ const formatDate = isoString => new Date(isoString).toLocaleDateString('es-AR', 
 //
 // El dato sigue viajando como un string plano al backend, sin tocar el schema: cada paso se une
 // con "\n" al guardar (buildObjectiveText más abajo) y se vuelve a separar al leer (acá y en
-// TaskBanner, que es donde lo lee el alumno) — evita una migración de columna por un cambio que es
+// TaskMission, que es donde lo lee el alumno) — evita una migración de columna por un cambio que es
 // puramente de UI/UX.
 const buildObjectiveText = items => items.map(step => step.trim()).filter(Boolean).join('\n');
 

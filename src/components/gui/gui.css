@@ -11,12 +11,6 @@
     background-color: $ui-primary;
 }
 
-/* Fase 4 — cuando hay franja de tarea (taskBanner en gui.jsx) se resta también su altura fija,
-   si no el body-wrapper se pasa del alto disponible y corta el borde inferior del stage. */
-.body-wrapper.with-task-banner {
-    height: calc(100% - $menu-bar-height - $task-banner-height);
-}
-
 .body-wrapper * {
     box-sizing: border-box;
 }
@@ -325,13 +319,12 @@ $fade-out-distance: 15px;
 }
 
 /* A4 — modo proyector (lib/projector-mode.js, atributo data-projector en <html>): sin la barra de arriba
-   y con el área de trabajo a todo el alto. La franja de tarea se oculta en task-banner.css. */
+   y con el área de trabajo a todo el alto. */
 :global(html[data-projector]) .menu-bar-position {
     display: none;
 }
 
-:global(html[data-projector]) .body-wrapper,
-:global(html[data-projector]) .body-wrapper.with-task-banner {
+:global(html[data-projector]) .body-wrapper {
     height: 100%;
 }
 /* Alerts */

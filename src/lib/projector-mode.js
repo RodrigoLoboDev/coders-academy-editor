@@ -4,7 +4,7 @@ import {setBlocksScaleOverride} from './blocks-scale';
  * Modo proyector (A4 de docs/ROADMAP.md), para la docente que muestra el editor en el proyector del
  * aula: pantalla completa, bloques grandes y sin la barra de arriba (ni la franja de tarea).
  *
- * Se maneja con un atributo `data-projector` en <html> (el CSS de gui.css y task-banner.css oculta las
+ * Se maneja con un atributo `data-projector` en <html> (el CSS de gui.css y task-mission.css oculta las
  * barras con él, sin pasar por Redux) y un evento de `window` para el botón de salida. La escala de
  * bloques es un override temporal (blocks-scale.js): no pisa el tamaño que eligió el usuario.
  * Es un modo de visualización: no guarda nada y no toca el proyecto.

@@ -1,0 +1,121 @@
+/*
+ * Botón "Misión" de la barra del alumno y su panel. Paleta fija de marca (navy + ámbar), igual que los
+ * pickers: no depende del tema del editor.
+ *
+ * Vive dentro del div `rightContent` de la barra, que tiene `white-space: nowrap`: sin `white-space: normal`
+ * en el panel, los textos largos se salen del cuadro (mismo problema que ya hubo en template-picker.css).
+ * El panel es `position: fixed` (debajo de la barra, a la derecha) para que nada lo recorte y no mueva el
+ * layout. z-index por encima de la barra (491) y por debajo de los modales de los pickers (1000 y 2000).
+ */
+
+.anchor {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 10px;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    color: #ffffff;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.button:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.button[aria-expanded="true"] {
+    background: rgba(255, 176, 46, 0.25);
+    border-color: #ffb02e;
+}
+
+.panel {
+    position: fixed;
+    top: 3.5rem;
+    right: 12px;
+    z-index: 600;
+    width: 380px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100vh - 5rem);
+    overflow-y: auto;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: #161e33;
+    border: 1px solid rgba(255, 176, 46, 0.35);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 400;
+    text-align: left;
+    white-space: normal;
+}
+
+.panel-title {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.section + .section {
+    margin-top: 14px;
+}
+
+.label {
+    margin: 0 0 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #ffb02e;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.text {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.9);
+    white-space: pre-wrap;
+}
+
+/* La misión se ve como instrucciones paso a paso (<ol>/<li>) con el número propio en ámbar, en vez del
+   número por defecto del navegador, que quedaba apagado sobre este fondo oscuro. */
+.objective-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: objective-step;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.objective-list li {
+    position: relative;
+    padding-left: 26px;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.9);
+    counter-increment: objective-step;
+}
+
+.objective-list li::before {
+    content: counter(objective-step) ".";
+    position: absolute;
+    left: 0;
+    font-weight: 700;
+    color: #ffb02e;
+}
+
+/* Modo proyector (lib/projector-mode.js): sin la barra de arriba, así que tampoco el botón ni el panel. */
+:global(html[data-projector]) .anchor {
+    display: none;
+}

@@ -131,7 +131,6 @@ const GUIComponent = props => {
         soundsTabVisible,
         stageSizeMode,
         targetIsStage,
-        taskBanner,
         telemetryModalVisible,
         theme,
         tipsLibraryVisible,
@@ -298,8 +297,7 @@ const GUIComponent = props => {
                 franja de tarea asignada, solo cuando el proyecto abierto viene de una plantilla
                 (StudentEditorRoute en render-gui.jsx la arma y la pasa acá). Va debajo del
                 MenuBar y arriba del área de trabajo, nunca tapa nada de scratch-blocks/stage. */}
-                {taskBanner}
-                <Box className={classNames(styles.bodyWrapper, {[styles.withTaskBanner]: Boolean(taskBanner)})}>
+                <Box className={styles.bodyWrapper}>
                     <Box className={styles.flexWrapper}>
                         <Box className={styles.editorWrapper}>
                             <Tabs
@@ -502,7 +500,6 @@ GUIComponent.propTypes = {
     stageSizeMode: PropTypes.oneOf(Object.keys(STAGE_SIZE_MODES)),
     targetIsStage: PropTypes.bool,
     // Fase 4 — franja de tarea asignada (ver comentario donde se renderiza, más arriba).
-    taskBanner: PropTypes.node,
     telemetryModalVisible: PropTypes.bool,
     theme: PropTypes.string,
     tipsLibraryVisible: PropTypes.bool,
