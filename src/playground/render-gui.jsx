@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import ReactDOM from 'react-dom';
 import PropTypes from 'prop-types';
 import {connect} from 'react-redux';
@@ -13,6 +13,7 @@ import {LoadingState, LoadingStates} from '../reducers/project-state';
 import AccessGate from '../components/access-gate/access-gate.jsx';
 import ProjectPicker from '../components/project-picker/project-picker.jsx';
 import TemplatePicker from '../components/template-picker/template-picker.jsx';
+import BlockPicker from '../components/block-picker/block-picker.jsx';
 import PublicPlayer from '../components/public-player/public-player.jsx';
 import Divider from '../components/divider/divider.jsx';
 import TaskBanner from '../components/task-banner/task-banner.jsx';
@@ -20,6 +21,8 @@ import ExitEditorGuard from '../components/exit-editor-guard/exit-editor-guard.j
 import SettingsMenu from '../components/settings-menu/settings-menu.jsx';
 import SaveToast from '../components/save-toast/save-toast.jsx';
 import fetchSharedScratchAssets from '../lib/fetch-shared-scratch-assets';
+import getArmedBlocks from '../lib/armed-blocks';
+import saveBlockConfig, {fetchBlockConfig} from '../lib/save-block-config';
 import {clearCodeSession, codeSessionMsRemaining} from '../lib/editor-access-code-session';
 
 // Sesión 34 — reusa las clases ya definidas en menu-bar.css (mismo look que el botón Tutoriales:
@@ -126,6 +129,26 @@ const sessionButtonStyle = {
     cursor: 'pointer',
     fontSize: '0.8rem',
     padding: 0
+};
+
+// Bloque B (paso 3) — chip de la barra que avisa que la paleta se está viendo como la ve el alumno, y
+// aviso corto si no se pudo actualizar el config de bloques después de guardar la plantilla.
+const previewChipStyle = {
+    marginRight: 10,
+    padding: '4px 10px',
+    background: '#ffb02e',
+    border: 'none',
+    borderRadius: 999,
+    color: '#1A1A2E',
+    cursor: 'pointer',
+    fontSize: '0.8rem',
+    fontWeight: 700
+};
+
+const blockNoticeStyle = {
+    marginRight: 10,
+    color: '#fecdd3',
+    fontSize: '0.8rem'
 };
 
 // Sesión 33 — routing real con react-router (docs/scratch-editor-integration.md, monorepo
@@ -430,6 +453,75 @@ const TeacherEditorRoute = ({WrappedGui}) => {
     // completo del porqué (bug de "Archivo → Nuevo" sin aviso de cambios sin guardar).
     const newTemplateTriggerRef = useRef(null);
 
+    // Bloque B (paso 3) — config de bloques habilitados de la plantilla abierta. Se lee de la API al abrir
+    // (igual que la franja de tarea en StudentEditorRoute) y se manda con un PATCH aparte: al aplicar en
+    // la ventana "Bloques habilitados" y después de cada guardado de la plantilla (onProjectSaved), para
+    // recalcular los bloques que ya trae armados. `previewConfig` es la vista "como alumno": reusa la misma
+    // prop `blockConfig` que lee el alumno, así el filtro de la paleta es exactamente el mismo.
+    const teacherSession = readStoredTeacher();
+    const teacherToken = teacherSession ? teacherSession.token : null;
+    const [savedBlockConfig, setSavedBlockConfig] = useState(null);
+    const [blockConfigReady, setBlockConfigReady] = useState(false);
+    const [showBlockPicker, setShowBlockPicker] = useState(false);
+    const [previewConfig, setPreviewConfig] = useState(null);
+    const [blockNotice, setBlockNotice] = useState(null);
+    useEffect(() => {
+        setPreviewConfig(null);
+        setShowBlockPicker(false);
+        setBlockConfigReady(false);
+        if (!teacherToken || templateId === 'nuevo') {
+            setSavedBlockConfig(null);
+            return;
+        }
+        let cancelled = false;
+        fetchBlockConfig(templateId, teacherToken)
+            .then(config => {
+                if (cancelled) return;
+                setSavedBlockConfig(config);
+                setBlockConfigReady(true);
+            })
+            .catch(() => {
+                if (cancelled) return;
+                setSavedBlockConfig(null);
+                setBlockConfigReady(false);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [templateId, teacherToken]);
+    useEffect(() => {
+        if (!blockNotice) return;
+        const timer = setTimeout(() => setBlockNotice(null), 8000);
+        return () => clearTimeout(timer);
+    }, [blockNotice]);
+
+    const handleApplyBlockConfig = useCallback(config => saveBlockConfig(templateId, config, teacherToken)
+        .then(() => {
+            setSavedBlockConfig(config);
+            setPreviewConfig(null);
+        }), [templateId, teacherToken]);
+    const handleResetBlockConfig = useCallback(() => saveBlockConfig(templateId, null, teacherToken)
+        .then(() => {
+            setSavedBlockConfig(null);
+            setPreviewConfig(null);
+        }), [templateId, teacherToken]);
+    const handleProjectSaved = useCallback((savedId, savedVMState) => {
+        if (!savedBlockConfig || !teacherToken) return;
+        const nextConfig = Object.assign({}, savedBlockConfig, {armedBlocks: getArmedBlocks(savedVMState)});
+        saveBlockConfig(savedId, nextConfig, teacherToken)
+            .then(() => setSavedBlockConfig(nextConfig))
+            .catch(err => {
+                log.error(err);
+                setBlockNotice(
+                    'No se pudieron actualizar los bloques habilitados. ' +
+                    'Abrí "Bloques habilitados" y aplicá de nuevo.'
+                );
+            });
+    }, [savedBlockConfig, teacherToken]);
+    const handleExitPreview = useCallback(() => setPreviewConfig(null), []);
+    const handleOpenBlockPicker = useCallback(() => setShowBlockPicker(true), []);
+    const handleCloseBlockPicker = useCallback(() => setShowBlockPicker(false), []);
+
     return (
         <RequireTeacher>
             {teacher => {
@@ -442,11 +534,31 @@ const TeacherEditorRoute = ({WrappedGui}) => {
                 // el store y rompería. Mismo truco que ya usa ExitEditorGuard/SaveToast.
                 const teacherRightContent = (
                     <div style={sessionInfoStyle}>
+                        {blockNotice && <span style={blockNoticeStyle}>{blockNotice}</span>}
+                        {previewConfig && (
+                            <button
+                                style={previewChipStyle}
+                                type="button"
+                                onClick={handleExitPreview}
+                            >
+                                {'Vista de alumno · Salir ✕'}
+                            </button>
+                        )}
                         <span style={sessionNameStyle}>{teacher.name}</span>
                         <Divider className={menuBarStyles.divider} />
                         <SettingsMenu>
                             <button className={settingsMenuStyles.item} type="button" onClick={() => setShowTemplatesModal(true)}>
                                 Mis plantillas
+                            </button>
+                            <button
+                                className={settingsMenuStyles.item}
+                                disabled={!blockConfigReady}
+                                style={blockConfigReady ? null : {opacity: 0.5, cursor: 'default'}}
+                                title={blockConfigReady ? null : 'Guardá la plantilla primero'}
+                                type="button"
+                                onClick={handleOpenBlockPicker}
+                            >
+                                {'Bloques habilitados'}
                             </button>
                             <div className={settingsMenuStyles.divider} />
                             <ExitEditorGuard
@@ -470,6 +582,15 @@ const TeacherEditorRoute = ({WrappedGui}) => {
                         <ExitEditorGuard onExit={() => navigate(PATHS.template('nuevo'))}>
                             <button ref={newTemplateTriggerRef} style={{display: 'none'}} type="button" />
                         </ExitEditorGuard>
+                        {showBlockPicker && blockConfigReady && (
+                            <BlockPicker
+                                initialConfig={savedBlockConfig}
+                                onApply={handleApplyBlockConfig}
+                                onClose={handleCloseBlockPicker}
+                                onPreview={setPreviewConfig}
+                                onReset={handleResetBlockConfig}
+                            />
+                        )}
                         {showTemplatesModal && (
                             <TemplatePicker
                                 token={teacher.token}
@@ -485,6 +606,7 @@ const TeacherEditorRoute = ({WrappedGui}) => {
 
                 return (
                     <WrappedGui
+                        blockConfig={previewConfig}
                         canEditTitle
                         canSave
                         projectHost={apiScratchTemplatesHost}
@@ -493,6 +615,7 @@ const TeacherEditorRoute = ({WrappedGui}) => {
                         rightContent={teacherRightContent}
                         onClickLogo={onClickLogo}
                         onClickNewProject={() => newTemplateTriggerRef.current && newTemplateTriggerRef.current.click()}
+                        onProjectSaved={handleProjectSaved}
                         onUpdateProjectThumbnail={saveThumbnailToServer}
                     />
                 );

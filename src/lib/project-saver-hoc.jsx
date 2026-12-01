@@ -263,6 +263,16 @@ const ProjectSaverHOC = function (WrappedComponent) {
                     if (id && this.props.onUpdateProjectThumbnail) {
                         this.storeProjectThumbnail(id);
                     }
+                    // Bloque B (30/11/2026) — la ruta docente lo usa para recalcular los bloques que la
+                    // plantilla ya trae armados y mandar el config de bloques en un PATCH aparte. Es
+                    // fire-and-forget: un fallo ahí nunca debe hacer fallar el guardado del proyecto.
+                    if (id && this.props.onProjectSaved) {
+                        try {
+                            this.props.onProjectSaved(id, savedVMState);
+                        } catch (err) {
+                            log.error(err);
+                        }
+                    }
                     // 01/09/2026 — segunda parte del mismo bug: aunque el thumbnail ya se
                     // guardaba bien acá arriba, si algún asset agotaba sus reintentos (mandar
                     // TODOS los assets sucios juntos con Promise.all — proyecto recién cargado
@@ -382,6 +392,7 @@ const ProjectSaverHOC = function (WrappedComponent) {
                 onShowSavingAlert,
                 onUpdatedProject,
                 onUpdateProjectData,
+                onProjectSaved,
                 onUpdateProjectThumbnail,
                 reduxProjectId,
                 reduxProjectTitle,
@@ -420,6 +431,7 @@ const ProjectSaverHOC = function (WrappedComponent) {
         onCreateProject: PropTypes.func,
         onCreatedProject: PropTypes.func,
         onProjectError: PropTypes.func,
+        onProjectSaved: PropTypes.func,
         onProjectTelemetryEvent: PropTypes.func,
         onRemixing: PropTypes.func,
         onSetProjectSaver: PropTypes.func.isRequired,

@@ -1,0 +1,240 @@
+/*
+ * Bloque B (paso 3) — ventana "Bloques habilitados". Misma paleta oscura fija que los pickers de la
+ * docente (template-picker.css): #1A1A2E de base, #2B3556 de superficie elevada, texto #E8EDFF. No
+ * sigue el tema del editor, igual que ellos.
+ *
+ * Vive dentro del div `rightContent` de la barra (ver render-gui.jsx), que tiene `white-space:
+ * nowrap`: sin `white-space: normal` acá, los textos largos se salen del cuadro.
+ *
+ * Netbook 1366x590: el cuadro nunca pasa del alto de la ventana; el encabezado y los botones quedan
+ * fijos y la lista de categorías desplaza por dentro.
+ */
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(5, 8, 18, 0.72);
+    white-space: normal;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 640px;
+    max-height: calc(100vh - 32px);
+    background: #1A1A2E;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    color: #E8EDFF;
+}
+
+.head {
+    flex-shrink: 0;
+    padding: 18px 20px 10px;
+}
+
+.title {
+    margin: 0 0 4px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.subtitle {
+    margin: 0 0 10px;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: #B8B8D1;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.chip {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: #E8EDFF;
+    cursor: pointer;
+    background: #2B3556;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+}
+
+.chip:hover {
+    background: #36426b;
+}
+
+.switchRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+
+.checkbox {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: #ffb02e;
+}
+
+.body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 4px 20px;
+    overflow-y: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.category {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.category:last-child {
+    border-bottom: 0;
+}
+
+.categoryRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+}
+
+.categoryName {
+    flex: 1;
+    font-size: 0.95rem;
+    font-weight: bold;
+}
+
+.count {
+    font-size: 0.78rem;
+    color: #B8B8D1;
+}
+
+.expandButton {
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    color: #B8B8D1;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+}
+
+.expandButton:hover {
+    color: #ffffff;
+}
+
+.blockList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 4px 14px;
+    padding: 0 0 10px 28px;
+}
+
+.blockRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.footer {
+    flex-shrink: 0;
+    padding: 12px 20px 16px;
+}
+
+.error {
+    margin: 0 0 10px;
+    font-size: 0.85rem;
+    color: #fb7185;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.primary {
+    padding: 9px 18px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #1A1A2E;
+    cursor: pointer;
+    background: #ffb02e;
+    border: 0;
+    border-radius: 8px;
+}
+
+.primary:disabled,
+.secondary:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.secondary {
+    padding: 9px 14px;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #E8EDFF;
+    cursor: pointer;
+    background: #2B3556;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+}
+
+.link {
+    margin-left: auto;
+    padding: 8px 4px;
+    font-size: 0.85rem;
+    color: #B8B8D1;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    text-decoration: underline;
+}
+
+@media (max-height: 640px) {
+    .head {
+        padding: 12px 16px 8px;
+    }
+
+    .subtitle {
+        margin-bottom: 8px;
+        font-size: 0.78rem;
+    }
+
+    .body {
+        padding: 2px 16px;
+    }
+
+    .categoryRow {
+        padding: 6px 0;
+    }
+
+    .footer {
+        padding: 10px 16px 12px;
+    }
+}
