@@ -8,7 +8,7 @@ acá van **lo decidido que todavía no se hizo** (el bloque A ya está hecho, ve
 Hecho el 28 y 29/11/2026: layout para netbook (min-height 420, categorías compactas, scroll en Disfraces/Sonidos),
 panel de Objetos compacto, pantalla de carga, íconos y logo propios, modos viejos de Scratch y Caturday eliminados,
 reproductor liviano de `/jugar/:id` (`jugar.js`, 3,2 MB vs 5,1), solo inglés y español de España (`es`) en el
-build, `cat-blocks` fuera, 47 de 47 tests, panel de bloques plegable (clic en la categoría elegida), identidad de
+build, `cat-blocks` fuera, 48 suites, 333 tests, panel de bloques plegable (clic en la categoría elegida), identidad de
 marca (barra azul marino con línea amarilla, logo `</>`, pestañas con íconos Lucide, modo oscuro en tonos de la
 marca), botón amarillo "Guardar ahora" y estado "✓ Guardado", chevroncito del pliegue. Detalle de cada cosa en `DESIGN.md`.
 
@@ -58,7 +58,25 @@ docente cuando exista forma de distinguirla.
 5. Plan primero (`/feature` en la plataforma): modelo de datos de la plantilla (probable campo JSON en la plantilla;
    es una columna nueva en una tabla existente, así que la RLS ya aplica), endpoints, y cómo lee el editor la
    configuración en vivo. Después implementar **API primero, editor después**.
-6. En el editor: filtrar el XML de la paleta (`src/lib/make-toolbox-xml.js`) por tipo de bloque, ocultar categorías
+   **Plan aprobado el 30/11/2026** (pasos con commit y aprobación propios: 1 API → 2 filtro + lectura del alumno →
+   3 casillas de la docente y `armedBlocks` → 4 extensiones → 5 reto). Contrato:
+   - Columna `ScratchTemplate.blockConfig Json?` (`null` = todos los bloques; las plantillas viejas no cambian).
+     Forma: `{version: 1, blocks: [opcodes], extensions: [ids], armedBlocks: [opcodes], allowShowAll: bool}`.
+     Lista de permitidos. `armedBlocks` lo calcula el editor al guardar la plantilla (opcodes usados en su
+     `projectJson`). Una categoría se ve si tiene algún bloque habilitado.
+   - Sin endpoints nuevos: `PATCH /admin/scratch-templates/:id` acepta `blockConfig` (PATCH aparte del guardado del
+     proyecto); `GET /scratch-projects/:studentId/:projectId` lo devuelve leído en vivo de `sourceTemplate`.
+   - Es una restricción de interfaz, no de seguridad (un `.sb3` importado puede traer otros bloques).
+   - Decisiones: (1) los bloques armados también aparecen en la paleta; (2) plantilla desactivada o borrada → el
+     proyecto del alumno queda libre; (3) `allowShowAll` = chip "Mostrar todos los bloques" sobre la paleta, solo si
+     está activado; (4) extensiones filtradas en el paso 4, y si se complica queda el botón siempre visible;
+     (5) Variables y Mis bloques con un solo interruptor por categoría; (6) edita cualquier docente/admin.
+   - **Paso 2 del editor HECHO el 30/11/2026** (filtro + lectura del alumno, detalle en `DESIGN.md` 3e); falta ver
+     la paleta filtrada de punta a punta cuando la API devuelva `blockConfig`. Variables/Mis bloques se habilitan con
+     su id (`variables`, `myBlocks`) dentro de `blocks`; un config sin bloques se ignora.
+   - El paso 1 se planifica con `/feature` dentro de `coders-academy-platform`; el editor no empieza hasta que la API
+     esté lista.
+6. En el editor (pasos 3 y 4 del plan; el filtro ya está hecho): filtrar el XML de la paleta (`src/lib/make-toolbox-xml.js`) por tipo de bloque, ocultar categorías
    vacías y las extensiones no habilitadas, y la interfaz de casillas para la docente.
 7. Panel de reto con pasos y bloques esperados + celebración.
 
@@ -88,7 +106,7 @@ nombres de archivo con hash en el build (cada deploy obliga hoy a las netbooks a
 - Páginas de prueba **sin login ni datos** (solo en `npm start`): `/blocks-only.html` (solo la paleta y el área de
   código) y `/player.html` ("See inside" abre el editor completo; no pasa el logo, así que se ve una imagen rota; y
   no quitan la pantalla de carga: `document.getElementById('boot-splash').remove()`).
-- Tests: `npx jest test/unit` (47 de 47). Lint: quedan errores previos en `render-gui.jsx` y `public-player.jsx` que no
+- Tests: `npx jest test/unit` (48 suites, 333 tests). Lint: quedan errores previos en `render-gui.jsx` y `public-player.jsx` que no
   son de lo nuevo; lo que se toque debe pasar `npx eslint`.
 - Un servidor viejo en el puerto 8601 hace que uno nuevo falle con `EADDRINUSE` y se sigan viendo cambios viejos:
   `lsof -ti :8601 | xargs kill`.

@@ -254,6 +254,28 @@ reemplazar en los `.css`):
   escala es un override temporal (`setBlocksScaleOverride`): no pisa el tamaño elegido. Lo ve cualquier usuario
   del editor (no hay forma de distinguir a la docente todavía).
 
+### Bloques habilitados por plantilla, paso 2 [HECHO 30/11/2026, sin desplegar]
+
+Plan del bloque B en `docs/ROADMAP.md`. Hecho solo el lado del editor que **lee** la configuración; la API
+(paso 1) y las casillas de la docente (paso 3) faltan, así que hoy el editor recibe siempre `blockConfig` vacío y
+nada cambia para nadie.
+
+- **`lib/filter-toolbox-xml.js`:** filtra el XML de `make-toolbox-xml.js` (que no se modificó) por `blockConfig`
+  `{version, blocks, extensions, armedBlocks, allowShowAll}`. Lista de permitidos (`blocks` + `armedBlocks`); quita
+  separadores sueltos y categorías sin bloques. Sin config, o con un config sin ningún bloque, devuelve el XML
+  idéntico. Ante un XML ilegible devuelve el original: nunca deja al alumno sin paleta.
+- **Variables y Mis bloques** son categorías dinámicas (`custom=`): no hay bloques que filtrar, así que se
+  muestran solo si su id (`variables`, `myBlocks`) está dentro de `blocks`.
+- **Extensiones:** todavía no se filtran (paso 4); las categorías que no son de las 9 propias no se tocan.
+- **Flujo:** `StudentEditorRoute` lee `blockConfig` en el mismo fetch que ya hacía para la franja de tarea (solo si
+  el proyecto tiene `sourceTemplateId`) → prop `blockConfig` de la GUI → reducer `block-config.js` → `Blocks`
+  rearma la paleta cuando cambia. Es una restricción de interfaz, no de seguridad (un `.sb3` importado puede
+  traer otros bloques).
+- **A mirar con la API real:** el config llega después de abrir el proyecto, así que la paleta completa podría verse
+  un instante antes de filtrarse.
+- **Tests:** `test/unit/lib/filter-toolbox-xml.test.js` (11). El jsdom de jest 21 no trae `XMLSerializer`; el test
+  lo simula con `outerHTML`.
+
 ## 4. Presupuesto de alto [PROPUESTO]
 
 Para que entre en 440 px útiles sin scroll de página, el alto se reparte así (de arriba a abajo):
