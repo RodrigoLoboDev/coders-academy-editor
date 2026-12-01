@@ -1,9 +1,9 @@
-# Hoja de ruta del editor — decisiones y pendientes (cierre del 29/11/2026)
+# Hoja de ruta del editor — decisiones y pendientes (actualizado el 30/11/2026)
 
 Este documento es el punto de arranque de la próxima sesión. Lo ya hecho está en `DESIGN.md` (secciones 3b a 3e);
-acá van **lo decidido que todavía no se hizo**, el orden de trabajo y lo que falta medir. Quien decide es Rodrigo.
+acá van **lo decidido que todavía no se hizo** (el bloque A ya está hecho, ver sección 1), el orden de trabajo y lo que falta medir. Quien decide es Rodrigo.
 
-## 1. Estado al cierre (todo en producción, `main` = `3ce2f6d`)
+## 1. Estado al cierre (todo en producción, `main` = `f6de63a`)
 
 Hecho el 28 y 29/11/2026: layout para netbook (min-height 420, categorías compactas, scroll en Disfraces/Sonidos),
 panel de Objetos compacto, pantalla de carga, íconos y logo propios, modos viejos de Scratch y Caturday eliminados,
@@ -11,6 +11,9 @@ reproductor liviano de `/jugar/:id` (`jugar.js`, 3,2 MB vs 5,1), solo inglés y 
 build, `cat-blocks` fuera, 47 de 47 tests, panel de bloques plegable (clic en la categoría elegida), identidad de
 marca (barra azul marino con línea amarilla, logo `</>`, pestañas con íconos Lucide, modo oscuro en tonos de la
 marca), botón amarillo "Guardar ahora" y estado "✓ Guardado", chevroncito del pliegue. Detalle de cada cosa en `DESIGN.md`.
+
+Hecho el 30/11/2026 (bloque A, detalle en `DESIGN.md` 3e): fondo gris claro en proyectos nuevos, tamaño de bloques
+a elección (chico/normal/grande), borrador local con aviso "Recuperar borrador" y modo proyector.
 
 ## 2. Decisiones tomadas (no volver a discutirlas sin motivo)
 
@@ -47,14 +50,9 @@ marca), botón amarillo "Guardar ahora" y estado "✓ Guardado", chevroncito del
 
 ## 3. Orden de trabajo propuesto (una tarea por vez; Rodrigo aprueba cada una antes de subir)
 
-**A. Rápidas, solo editor, sin API**
-1. **Fondo gris claro** en proyectos nuevos (ver arriba).
-2. **Tamaño de bloques a elección** (chico / normal / grande), guardado por equipo. Hoy `BLOCKS_DEFAULT_SCALE = 0.76`
-   en `src/lib/layout-constants.js`; sirve para netbooks y proyector.
-3. **Borrador local:** copia del proyecto en la propia netbook (probablemente IndexedDB, por el peso de los assets) y
-   aviso "Recuperar el último borrador" al volver a entrar si hubo cambios sin guardar. No reactiva el autoguardado
-   al servidor.
-4. **Modo proyector** para la docente: pantalla completa, bloques grandes, sin barras.
+**A. Rápidas, solo editor, sin API — HECHO el 30/11/2026** (fondo gris claro, tamaño de bloques, borrador
+local, modo proyector). Pendiente menor: el botón de modo proyector lo ve cualquier usuario; restringirlo a la
+docente cuando exista forma de distinguirla.
 
 **B. Plantillas con bloques habilitados** (toca la API de la plataforma, repo `coders-academy-platform`)
 5. Plan primero (`/feature` en la plataforma): modelo de datos de la plantilla (probable campo JSON en la plantilla;
@@ -75,6 +73,8 @@ nombres de archivo con hash en el build (cada deploy obliga hoy a las netbooks a
   `https://crear.codersacademy.com.ar/jugar/cmwzn24gk000c01qjnibp2fof`, primera y segunda vez. Criterio: ≤ 8 s no se
   hace nada; 8–15 s se anota; > 15 s se evalúa más recorte. El 29/11 una descarga desde la Mac fue muy lenta
   (≈ 75 KB/s) por un problema de red momentáneo, no del código.
+- Probar en una netbook real las herramientas nuevas: las "A" de tamaño de bloques (¿0.6 es legible?), el
+  modo proyector con un proyector de verdad y el aviso de borrador tras cerrar la pestaña.
 - Seguimos sin ver en un equipo real: el botón "Guardar ahora"/"Guardado" con una plantilla ya guardada, y `›` con el
   panel plegado en el editor completo (solo probado en la página local de bloques).
 

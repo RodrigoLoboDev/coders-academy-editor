@@ -230,6 +230,30 @@ reemplazar en los `.css`):
   `gui.css`, clase `coders-flyout-collapsed` que pone `collapsible-flyout.js`) y una ayuda al pasar el mouse
   ("Tocá de nuevo para ocultar los bloques" / "Tocá para mostrar los bloques").
 
+### Herramientas del bloque A [HECHO 30/11/2026, en producción]
+
+- **Fondo gris claro en proyectos nuevos:** `#ECEEF2`, igual en modo claro y oscuro. Es un SVG nuevo de 480x360
+  (`src/lib/default-project/3541145b…svg`, el nombre es su md5) que usan `index.js` y `project-data.js`. El
+  SVG vacío viejo (`cd21514d…`) **se conserva**: `empty-assets.js` lo usa para disfraces vacíos, que deben
+  seguir transparentes. Los proyectos existentes y el marco del escenario no cambian.
+- **Tamaño de bloques a elección (`lib/blocks-scale.js`, `menu-bar/blocks-size-toggle.jsx`):** tres "A" en la
+  barra (chico 0.6, normal 0.76, grande 1.0), guardado por equipo en `localStorage`
+  (`ca_editor_blocks_size`). Se aplica **en caliente**, sin recargar (se evita recargar para no perder trabajo
+  sin guardar). Trampa: el workspace de la paleta no tiene `zoomOptions`, `setScale()` tira error ahí; hay que
+  asignar `flyout.getWorkspace().scale` directo y llamar a `updateToolbox()`. Los zooms guardados por objeto
+  (`workspace-metrics`) llevan un campo `base` y se reescalan en proporción al cambiar el tamaño.
+- **Borrador local (`lib/draft-store.js`, `lib/draft-saver-hoc.jsx`, `components/draft-banner/`):** copia el
+  `.sb3` en IndexedDB (`ca-editor-drafts`, una entrada por proyecto) mientras hay cambios sin guardar: tras 5 s
+  sin cambios (tope 30 s) y al ocultar/cerrar la pestaña. Se borra cuando el proyecto se guarda en el servidor.
+  Al abrir el proyecto, si quedó uno, aparece el aviso "Recuperar borrador / Descartar". **No reactiva el
+  autoguardado al servidor.** Mientras el aviso está pendiente no se escribe otro borrador encima. Si IndexedDB
+  no está disponible, no hace nada.
+- **Modo proyector (`lib/projector-mode.js`, `menu-bar/projector-mode-toggle.jsx`, `components/projector-exit/`):**
+  botón con ícono Lucide `monitor` en la barra; pantalla completa, bloques a escala 1.25 y sin barra ni franja de
+  tarea (`html[data-projector]` + reglas en `gui.css` y `task-banner.css`). Sale con el botón flotante o Esc. La
+  escala es un override temporal (`setBlocksScaleOverride`): no pisa el tamaño elegido. Lo ve cualquier usuario
+  del editor (no hay forma de distinguir a la docente todavía).
+
 ## 4. Presupuesto de alto [PROPUESTO]
 
 Para que entre en 440 px útiles sin scroll de página, el alto se reparte así (de arriba a abajo):
