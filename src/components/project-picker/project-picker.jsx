@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 
 import styles from './project-picker.css';
 import ExitEditorGuard from '../exit-editor-guard/exit-editor-guard.jsx';
+import countPendingTasks from '../../lib/assigned-tasks';
 
 // Sesión 34 — mismo relative-time en español que el resto de la plataforma usa para "hace X" (ej.
 // notificaciones del portal de familias), acá sin dependencia nueva (date-fns no está instalado en
@@ -139,11 +140,12 @@ ConfirmDeleteModal.propTypes = {
  * — esos tres triggers (Nuevo proyecto, Cargar proyecto, Empezar/Continuar tarea) pasan por
  * ExitEditorGuard, mismo guardián que ya protege "Editar plantilla" del lado docente.
  */
-const ProjectPicker = ({studentId, token, currentProjectId, onSelectProject, onCreateNew, onClose}) => {
+const ProjectPicker = ({studentId, token, currentProjectId, initialTab, onSelectProject, onCreateNew, onClose}) => {
     // Fase 4 del plan (docs/plan-fases-scratch-plataforma.md, monorepo privado) — pestaña nueva
     // "Tareas asignadas" al lado de "Mis Proyectos", mismo picker (header/footer/grid) en vez de
     // un componente aparte, para no duplicar el chrome del modal.
-    const [activeTab, setActiveTab] = useState('projects');
+    // initialTab: el botón "Tareas" de la barra abre el picker directo en la pestaña de tareas.
+    const [activeTab, setActiveTab] = useState(initialTab);
     const [projects, setProjects] = useState(null);
     const [tasks, setTasks] = useState(null);
     const [error, setError] = useState(null);
@@ -206,6 +208,9 @@ const ProjectPicker = ({studentId, token, currentProjectId, onSelectProject, onC
                 setStartingTaskId(null);
             });
     };
+
+    // El número es el de tareas SIN EMPEZAR (no hay estado "terminada"); mismo cálculo que el botón de la barra.
+    const pendingTasks = countPendingTasks(tasks, projects);
 
     const hasProgress = templateId => Boolean(projects && projects.some(p => p.sourceTemplateId === templateId));
 
@@ -310,7 +315,7 @@ const ProjectPicker = ({studentId, token, currentProjectId, onSelectProject, onC
                             onClick={() => setActiveTab('tasks')}
                         >
                             🎯 Tareas asignadas
-                            {tasks && tasks.length > 0 && <span className={styles.tabBadge}>{tasks.length}</span>}
+                            {pendingTasks > 0 && <span className={styles.tabBadge}>{pendingTasks}</span>}
                         </button>
                     </div>
                     <button className={styles.closeButton} type="button" onClick={onClose}>
@@ -496,11 +501,16 @@ const ProjectPicker = ({studentId, token, currentProjectId, onSelectProject, onC
 
 ProjectPicker.propTypes = {
     currentProjectId: PropTypes.string,
+    initialTab: PropTypes.oneOf(['projects', 'tasks']),
     onClose: PropTypes.func.isRequired,
     onCreateNew: PropTypes.func.isRequired,
     onSelectProject: PropTypes.func.isRequired,
     studentId: PropTypes.string.isRequired,
     token: PropTypes.string.isRequired
+};
+
+ProjectPicker.defaultProps = {
+    initialTab: 'projects'
 };
 
 export default ProjectPicker;

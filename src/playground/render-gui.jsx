@@ -22,6 +22,7 @@ import SettingsMenu from '../components/settings-menu/settings-menu.jsx';
 import SaveToast from '../components/save-toast/save-toast.jsx';
 import fetchSharedScratchAssets from '../lib/fetch-shared-scratch-assets';
 import getArmedBlocks from '../lib/armed-blocks';
+import countPendingTasks from '../lib/assigned-tasks';
 import saveBlockConfig, {fetchBlockConfig} from '../lib/save-block-config';
 import {clearCodeSession, codeSessionMsRemaining} from '../lib/editor-access-code-session';
 
@@ -143,6 +144,34 @@ const previewChipStyle = {
     cursor: 'pointer',
     fontSize: '0.8rem',
     fontWeight: 700
+};
+
+// Botón "Tareas" de la barra del alumno (acceso rápido a las tareas asignadas) y su distintivo con la
+// cantidad de tareas sin empezar.
+const tasksButtonStyle = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 6,
+    marginRight: 10,
+    padding: '4px 10px',
+    background: 'rgba(255, 255, 255, 0.12)',
+    border: '1px solid rgba(255, 255, 255, 0.35)',
+    borderRadius: 999,
+    color: '#ffffff',
+    cursor: 'pointer',
+    fontSize: '0.8rem',
+    fontWeight: 700
+};
+
+const tasksBadgeStyle = {
+    minWidth: 18,
+    padding: '0 5px',
+    background: '#ffb02e',
+    borderRadius: 999,
+    color: '#1A1A2E',
+    fontSize: '0.72rem',
+    lineHeight: '18px',
+    textAlign: 'center'
 };
 
 const blockNoticeStyle = {
@@ -301,6 +330,43 @@ const StudentEditorRoute = ({WrappedGui}) => {
     const effectiveProjectId = projectId === 'nuevo' ? '0' : projectId;
     const apiScratchProjectsHost = student ? `${process.env.API_URL}/scratch-projects/${student.id}` : null;
     const [showProjectsModal, setShowProjectsModal] = useState(false);
+    // Acceso rápido a las tareas asignadas (botón "Tareas" de la barra): abre el mismo picker, ya en la pestaña
+    // de tareas. El número es el de tareas sin empezar (lib/assigned-tasks.js); se vuelve a pedir al cerrar
+    // el picker y al cambiar de proyecto, porque empezar una tarea lo cambia.
+    const [projectsTab, setProjectsTab] = useState('projects');
+    const [assignedTasks, setAssignedTasks] = useState(null);
+    const [studentProjectList, setStudentProjectList] = useState(null);
+    const studentId = student ? student.id : null;
+    const studentToken = student ? student.token : null;
+    useEffect(() => {
+        if (!studentId || !studentToken || showProjectsModal) return;
+        let cancelled = false;
+        const headers = {Authorization: `Bearer ${studentToken}`};
+        const load = path => fetch(`${process.env.API_URL}${path}`, {headers})
+            .then(response => (response.ok ? response.json() : null))
+            .catch(() => null);
+        Promise.all([
+            load(`/scratch-templates/assigned/${studentId}`),
+            load(`/scratch-projects/${studentId}`)
+        ]).then(([tasks, projectList]) => {
+            if (cancelled) return;
+            setAssignedTasks(tasks);
+            setStudentProjectList(projectList);
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [studentId, studentToken, effectiveProjectId, showProjectsModal]);
+    const pendingTasksCount = countPendingTasks(assignedTasks, studentProjectList);
+    const handleOpenProjects = useCallback(() => {
+        setProjectsTab('projects');
+        setShowProjectsModal(true);
+    }, []);
+    const handleOpenTasks = useCallback(() => {
+        setProjectsTab('tasks');
+        setShowProjectsModal(true);
+    }, []);
+    const handleCloseProjects = useCallback(() => setShowProjectsModal(false), []);
     // 15/08/2026 — "Archivo → Nuevo" (menú nativo de scratch-gui) necesita el mismo aviso de
     // cambios sin guardar que ya protege "Nuevo proyecto"/"Cargar proyecto"/"Empezar tarea" del
     // picker — se le pega el click a un botón invisible envuelto en ExitEditorGuard en vez de
@@ -353,10 +419,21 @@ const StudentEditorRoute = ({WrappedGui}) => {
             {() => {
                 const studentRightContent = (
                     <div style={sessionInfoStyle}>
+                        {assignedTasks && assignedTasks.length > 0 && (
+                            <button
+                                style={tasksButtonStyle}
+                                title={'Tareas asignadas por tu docente'}
+                                type="button"
+                                onClick={handleOpenTasks}
+                            >
+                                {'🎯 Tareas'}
+                                {pendingTasksCount > 0 && <span style={tasksBadgeStyle}>{pendingTasksCount}</span>}
+                            </button>
+                        )}
                         <span style={sessionNameStyle}>{student.firstName}</span>
                         <Divider className={menuBarStyles.divider} />
                         <SettingsMenu>
-                            <button className={settingsMenuStyles.item} type="button" onClick={() => setShowProjectsModal(true)}>
+                            <button className={settingsMenuStyles.item} type="button" onClick={handleOpenProjects}>
                                 Mis Proyectos
                             </button>
                             <div className={settingsMenuStyles.divider} />
@@ -385,7 +462,8 @@ const StudentEditorRoute = ({WrappedGui}) => {
                                 studentId={student.id}
                                 token={student.token}
                                 currentProjectId={effectiveProjectId}
-                                onClose={() => setShowProjectsModal(false)}
+                                initialTab={projectsTab}
+                                onClose={handleCloseProjects}
                                 onCreateNew={() => {
                                     setShowProjectsModal(false);
                                     navigate(PATHS.editor('nuevo'));
