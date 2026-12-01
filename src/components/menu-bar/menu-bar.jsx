@@ -25,6 +25,7 @@ import SB3Downloader from '../../containers/sb3-downloader.jsx';
 import MenuBarHOC from '../../containers/menu-bar-hoc.jsx';
 import SettingsMenu from './settings-menu.jsx';
 import DarkModeToggle from './dark-mode-toggle.jsx';
+import BlocksSizeToggle from './blocks-size-toggle.jsx';
 
 import {openTipsLibrary} from '../../reducers/modals';
 import {setPlayer} from '../../reducers/mode';
@@ -540,6 +541,7 @@ class MenuBar extends React.Component {
                             </span>
                         </div>
                         {/* Debug sacado (sesión 32), toggle de modo oscuro agregado en su lugar */}
+                        <BlocksSizeToggle />
                         <DarkModeToggle />
                     </div>
                 </div>

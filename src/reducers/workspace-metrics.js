@@ -14,7 +14,8 @@ const reducer = function (state, action) {
                 [action.targetID]: {
                     scrollX: action.scrollX,
                     scrollY: action.scrollY,
-                    scale: action.scale
+                    scale: action.scale,
+                    base: action.base
                 }
             })
         });

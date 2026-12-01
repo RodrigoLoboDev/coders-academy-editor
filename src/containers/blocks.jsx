@@ -14,7 +14,8 @@ import ExtensionLibrary from './extension-library.jsx';
 import extensionData from '../lib/libraries/extensions/index.jsx';
 import CustomProcedures from './custom-procedures.jsx';
 import errorBoundaryHOC from '../lib/error-boundary-hoc.jsx';
-import {BLOCKS_DEFAULT_SCALE, STAGE_DISPLAY_SIZES} from '../lib/layout-constants';
+import {STAGE_DISPLAY_SIZES} from '../lib/layout-constants';
+import {CHANGE_EVENT, getBlocksScale} from '../lib/blocks-scale';
 import DropAreaHOC from '../lib/drop-area-hoc.jsx';
 import DragConstants from '../lib/drag-constants';
 import defineDynamicBlock from '../lib/define-dynamic-block';
@@ -75,6 +76,7 @@ class Blocks extends React.Component {
             'onVisualReport',
             'onWorkspaceUpdate',
             'onWorkspaceMetricsChange',
+            'handleBlocksSizeChange',
             'setBlocks',
             'setLocale'
         ]);
@@ -137,6 +139,8 @@ class Blocks extends React.Component {
         addFunctionListener(this.workspace, 'translate', this.onWorkspaceMetricsChange);
         addFunctionListener(this.workspace, 'zoom', this.onWorkspaceMetricsChange);
 
+        window.addEventListener(CHANGE_EVENT, this.handleBlocksSizeChange);
+
         this.attachVM();
         // Only update blocks/vm locale when visible to avoid sizing issues
         // If locale changes while not visible it will get handled in didUpdate
@@ -195,6 +199,7 @@ class Blocks extends React.Component {
         }
     }
     componentWillUnmount () {
+        window.removeEventListener(CHANGE_EVENT, this.handleBlocksSizeChange);
         this.detachVM();
         this.workspace.dispose();
         clearTimeout(this.toolboxUpdateTimeout);
@@ -311,6 +316,20 @@ class Blocks extends React.Component {
             });
         }
     }
+    handleBlocksSizeChange (event) {
+        // Tamaño de bloques elegido en la barra (lib/blocks-scale.js): se aplica en caliente al área
+        // de código y a la paleta, sin recargar (no se pierde trabajo sin guardar).
+        const scale = event.detail.scale;
+        this.workspace.setScale(scale);
+        const flyout = this.workspace.getFlyout();
+        if (flyout) {
+            // el workspace de la paleta no tiene zoomOptions: setScale() tira error, se asigna directo
+            flyout.getWorkspace().scale = scale;
+        }
+        this.workspace.resize();
+        this.onWorkspaceMetricsChange();
+        this.updateToolbox();
+    }
     onWorkspaceMetricsChange () {
         const target = this.props.vm.editingTarget;
         if (target && target.id) {
@@ -322,7 +341,8 @@ class Blocks extends React.Component {
                     targetID: target.id,
                     scrollX: this.workspace.scrollX,
                     scrollY: this.workspace.scrollY,
-                    scale: this.workspace.scale
+                    scale: this.workspace.scale,
+                    base: getBlocksScale()
                 });
             }, 0);
         }
@@ -402,10 +422,11 @@ class Blocks extends React.Component {
         this.workspace.addChangeListener(this.props.vm.blockListener);
 
         if (this.props.vm.editingTarget && this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id]) {
-            const {scrollX, scrollY, scale} = this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id];
+            const {scrollX, scrollY, scale, base} = this.props.workspaceMetrics.targets[this.props.vm.editingTarget.id];
             this.workspace.scrollX = scrollX;
             this.workspace.scrollY = scrollY;
-            this.workspace.scale = scale;
+            // si el tamaño de bloques elegido cambió desde que se guardó, se reescala proporcionalmente
+            this.workspace.scale = base ? scale * (getBlocksScale() / base) : scale;
             this.workspace.resize();
         }
 
@@ -649,7 +670,7 @@ Blocks.defaultOptions = {
     zoom: {
         controls: true,
         wheel: true,
-        startScale: BLOCKS_DEFAULT_SCALE
+        startScale: getBlocksScale()
     },
     grid: {
         spacing: 40,
