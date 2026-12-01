@@ -250,7 +250,7 @@ reemplazar en los `.css`):
   no está disponible, no hace nada.
 - **Modo proyector (`lib/projector-mode.js`, `menu-bar/projector-mode-toggle.jsx`, `components/projector-exit/`):**
   botón con ícono Lucide `monitor` en la barra; pantalla completa, bloques a escala 1.25 y sin barra ni franja de
-  tarea (`html[data-projector]` + reglas en `gui.css` y `task-banner.css`). Sale con el botón flotante o Esc. La
+  tarea (`html[data-projector]` + reglas en `gui.css` y `task-mission.css`). Sale con el botón flotante o Esc. La
   escala es un override temporal (`setBlocksScaleOverride`): no pisa el tamaño elegido. Lo ve cualquier usuario
   del editor (no hay forma de distinguir a la docente todavía).
 
@@ -266,7 +266,7 @@ devuelve desde el paso 1; el paso 3, abajo, es la interfaz de la docente).
 - **Variables y Mis bloques** son categorías dinámicas (`custom=`): no hay bloques que filtrar, así que se
   muestran solo si su id (`variables`, `myBlocks`) está dentro de `blocks`.
 - **Extensiones:** todavía no se filtran (paso 4); las categorías que no son de las 9 propias no se tocan.
-- **Flujo:** `StudentEditorRoute` lee `blockConfig` en el mismo fetch que ya hacía para la franja de tarea (solo si
+- **Flujo:** `StudentEditorRoute` lee `blockConfig` en el mismo fetch que ya hacía para el botón de misión (solo si
   el proyecto tiene `sourceTemplateId`) → prop `blockConfig` de la GUI → reducer `block-config.js` → `Blocks`
   rearma la paleta cuando cambia. Es una restricción de interfaz, no de seguridad (un `.sb3` importado puede
   traer otros bloques).
@@ -333,6 +333,24 @@ devuelve desde el paso 1; el paso 3, abajo, es la interfaz de la docente).
   pedir al cerrar el picker y al cambiar de proyecto, porque empezar una tarea cambia el número.
 - **Probado el 01/12/2026** con un alumno real (botón, apertura en la pestaña, regresión de Mis Proyectos) y con
   dos tareas simuladas solo en el navegador para ver el distintivo. Sin medir en netbook.
+
+### Misión de la tarea en la barra (sin franja) [HECHO 01/12/2026, sin desplegar]
+
+- **Qué cambió:** la franja fija de 44 px (`$task-banner-height`) que había debajo de la barra cuando el alumno abría
+  una tarea se quitó. Ahora hay un botón "📋 Misión" en la barra del alumno (a la izquierda de "🎯 Tareas") que abre
+  el panel con "La historia" y "Tu misión" paso a paso (`components/task-mission/`, antes `task-banner`). El área de
+  trabajo recupera los 44 px en todos los tamaños (medido: `body-wrapper` a 48 px del tope, igual que sin tarea).
+- **Cuándo se ve:** solo si el proyecto abierto viene de una plantilla con relato o misión (`hasTaskContent`,
+  `lib/task-mission.js`); un proyecto libre o en blanco no tiene botón. El título ya está en el campo de título.
+- **Panel:** `position: fixed` debajo de la barra, a la derecha (380 px, alto máximo `100vh - 5rem` con scroll
+  propio), `z-index` 600 (sobre la barra, bajo los modales de los pickers). Paleta fija de marca. Se cierra con Esc,
+  con un clic afuera o con el mismo botón. **Trampa:** el clic afuera se escucha en fase de captura, porque el área
+  de código frena el `mousedown` antes de que llegue al documento.
+- **Apertura automática:** se abre solo la primera vez que se abre cada tarea en la pestaña (un `Set` en
+  `StudentEditorRoute`); después queda cerrado. Recargar la página lo vuelve a abrir. El modo proyector oculta la barra
+  y el botón.
+- **Probado el 01/12/2026** con un alumno real (apertura automática, Esc, botón, clic afuera, proyecto en blanco).
+  Sin medir en netbook real ni a 1024 de ancho.
 
 ## 4. Presupuesto de alto [PROPUESTO]
 

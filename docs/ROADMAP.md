@@ -46,7 +46,7 @@ a elección (chico/normal/grande), borrador local con aviso "Recuperar borrador"
   cumplirlos y apretar la bandera verde hay una **celebración**. **Límite aceptado:** verifica *qué bloques usó*, no
   que el resultado sea correcto; alcanza para los primeros niveles. Validar resultados (posición, un valor) es una
   etapa posterior. El panel de pasos se vincula a las Misiones de la plataforma (ya existe un componente
-  `task-banner` en el editor).
+  `task-mission` en el editor, antes `task-banner`).
 
 ## 3. Orden de trabajo propuesto (una tarea por vez; Rodrigo aprueba cada una antes de subir)
 
@@ -86,11 +86,12 @@ docente cuando exista forma de distinguirla.
 - ~~**Acceso rápido a "Tareas asignadas"**~~ **HECHO el 01/12/2026** (botón "🎯 Tareas" en la barra, detalle en
   `DESIGN.md` 3e). Pendiente menor: no existe un estado "terminada"; el número cuenta las tareas **sin empezar**.
   Si se quiere contar las sin terminar, hace falta que la API guarde ese estado.
-- **Franja de la tarea (`task-banner`):** la fila con nombre, relato y "Ver más" le quita alto al editor del alumno.
-  Evaluar achicarla, plegarla por defecto o moverla a un panel; tener en cuenta la netbook (1366x590).
+- ~~**Franja de la tarea**~~ **HECHO el 01/12/2026**: la franja fija de 44 px se quitó y la misión pasó a un botón
+  "📋 Misión" de la barra (detalle en `DESIGN.md` 3e). Pendiente: medirlo en una netbook real (1366x590).
 - **Uso de relato y misión:** Rodrigo duda si conviene que el alumno los lea en el editor o que la docente los
   explique en vivo (TV o pantalla compartida) y el editor quede más liviano. Probar en clase real antes de decidir; el
-  modo proyector ya existe. Alternativa: dejar la franja opcional por plantilla.
+  modo proyector ya existe. Alternativa: hacer el botón/panel opcional por plantilla (exige una columna nueva en la
+  API). El panel se abre solo la primera vez por tarea; si los chicos no leen la misión, evaluar algo más visible.
 - **Textos de los bloques en la ventana de la docente:** los dos "girar" se leen igual; sumar ↻ / ↺.
 
 **C. Después:** ayuda por bloque en castellano (una frase al pasar el mouse), QR en "Compartir" de `/jugar/:id`,
